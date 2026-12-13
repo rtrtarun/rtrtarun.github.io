@@ -9,6 +9,7 @@ export interface Exchange { cmd: string; out: string }
 export interface Project {
   slug: string
   title: string
+  tagline?: string
   kind: string
   gist: string
   status: string
@@ -129,6 +130,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'jeevora',
     title: 'Jeevora',
+    tagline: 'Every Life. Every Care',
     kind: 'Care-loop orchestration with human-governed AI',
     gist: 'A workflow-first platform that follows an actionable screening result from receipt to documented closure. Every case always has an owner, a next action and a due date; AI may draft, but a clinician closes, and only with evidence.',
     status: 'Prototype · synthetic data',

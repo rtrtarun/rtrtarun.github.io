@@ -94,6 +94,7 @@ function Card({ p, featured }: { p: Project; featured?: boolean }) {
           <p className="font-mono text-[11px] uppercase tracking-wider" style={{ color: p.accent }}>{p.kind}</p>
         </div>
         <h3 className={`mt-2 font-semibold tracking-tight text-fg ${featured ? 'text-3xl' : 'text-2xl'}`}>{p.title}<span style={{ color: p.accent }}>.</span></h3>
+        {p.tagline && <p className="mt-1 text-sm font-medium italic" style={{ color: p.accent }}>{p.tagline}</p>}
         <div className="mt-2"><Status p={p} /></div>
         <p className="mt-4 text-[15px] leading-relaxed text-fg-2"><Emph text={p.gist} terms={p.highlight} color={p.accent} /></p>
         <dl className="mt-5 grid grid-cols-3 gap-2">
@@ -190,6 +191,7 @@ function CaseStudy({ p }: { p: Project }) {
         <article className="rise mx-auto max-w-5xl px-5 pb-24 pt-12 md:px-8">
           <p className="font-mono text-xs uppercase tracking-wider" style={{ color: p.accent }}>{p.kind}</p>
           <h2 className="mt-3 text-4xl font-semibold tracking-tight text-fg md:text-6xl">{p.title}<span style={{ color: p.accent }}>.</span></h2>
+          {p.tagline && <p className="mt-2 text-xl font-medium italic md:text-2xl" style={{ color: p.accent }}>{p.tagline}</p>}
           <div className="mt-4"><Status p={p} /></div>
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-fg-2"><Emph text={p.gist} terms={p.highlight} color={p.accent} /></p>
           <div className="mt-8 flex flex-wrap gap-3">
