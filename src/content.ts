@@ -1,12 +1,14 @@
-// All editable portfolio content. Scenes render straight from this object.
+// All editable portfolio content. Projects live in projects.ts.
+import { PROJECTS } from './projects'
+
 export const PORTFOLIO = {
   "name": "Rongali Tarun",
-  "role": "AI Engineer & Full Stack Engineer (SDE)",
-  "tagline": "Backend engineer turned AI engineer: agents, MCP, RAG, evals and observability.",
+  "role": "Agentic AI Engineer",
+  "tagline": "I build AI agents that are safe to put in production: deterministic cores, narrow tool surfaces, evals, observability and people in the loop for anything that matters.",
   "about": [
-    "AI engineer with about 4 years of experience building agentic systems, RAG and LLM platforms on top of a strong backend base in Python, Go, Java (Spring Boot), Node.js and TypeScript. I work with SQL and NoSQL stores (PostgreSQL, MongoDB, DynamoDB) and deliver event-driven, cloud-native systems on AWS and Azure.",
+    "AI engineer with 5+ years of experience building agentic systems, RAG and LLM platforms on top of a strong backend base in Python, Go, Java (Spring Boot), Node.js and TypeScript. I work with SQL and NoSQL stores (PostgreSQL, MongoDB, DynamoDB) and deliver event-driven, cloud-native systems on AWS and Azure.",
     "Most recently at Vertex I have worked on an agent evaluation platform, the internal agents platform (Vapor), and DB-Agent, which I own end to end, alongside earlier O-Series work on AuthZ custom roles, REST V3 APIs and shared OpenTelemetry/Datadog observability. Before that I worked with WBD on a digital supply chain platform (including a RAG assistant) and an OTT recommendation engine.",
-    "My degree is a B.Tech in Mechanical Engineering from IIT Bhubaneswar (2021); I moved into software early in my career and have worked across the full SDLC on microservices, event-driven architectures, AWS and CI/CD automation. I focus on system performance, reliability and developer efficiency, work closely with cross-functional teams, and ship clean, testable code in Agile teams."
+    "I work across the full SDLC on agent platforms, microservices, event-driven architectures and CI/CD on AWS and Azure. I focus on reliability, evaluation and developer efficiency, work closely with cross-functional teams, and ship clean, testable code in Agile teams. B.Tech, IIT Bhubaneswar (2021)."
   ],
   "resumeUrl": "resume_sde_detailed.pdf",
   "photo": "assets/tarun.jpg",
@@ -162,7 +164,7 @@ export const PORTFOLIO = {
       "Knowledge sharing",
       "Just saying hi"
     ],
-    "role": "AI Engineer 👨‍💻",
+    "role": "Agentic AI Engineer",
     "location": "India",
     "openToWork": true
   },
@@ -1077,74 +1079,17 @@ export const PORTFOLIO = {
       ]
     }
   ],
-  "projects": [
+  "projects": PROJECTS,
+  "education": [
     {
-      "title": "Agentic Notification",
-      "subtitle": "Attention Orchestration Platform",
-      "github": "https://github.com/rtrtarun/Agentic-notification",
-      "demo": "https://rtrtarun.github.io/agentic-notification/",
-      "shots": [
-        { "src": "assets/agentic/overview.png", "caption": "Overview: what needs you now, arrivals by hour, and how many events were held back" },
-        { "src": "assets/agentic/inbox.png", "caption": "Inbox: every event with its priority, and whether it was delivered, held or merged" },
-        { "src": "assets/agentic/timeline.png", "caption": "Activity timeline: what the platform decided about each event, and why" },
-        { "src": "assets/agentic/traces.png", "caption": "Agent traces: each AI agent run step by step, with tokens, cost, retries and the decision on every step" },
-        { "src": "assets/agentic/rules.png", "caption": "Rules and workflows: first match wins, critical rules locked, plus suggestions learned from feedback" },
-        { "src": "assets/agentic/policies.png", "caption": "Priority policies: the deterministic layer that decides what is critical" }
-      ],
-      "image": "",
-      "whatItDoes": "An open-core platform that sits above delivery providers (email, Slack, Teams, SMS, Novu) and decides when, where, whether and how someone should be interrupted. Notifications are cheap; human attention is expensive. Events arrive from GitHub webhooks and AI agents; each is classified critical, standard or background, then delivered, held for a digest, merged or recorded, always with a stored reason. Two backends (Go and Java 17) share one PostgreSQL schema behind a React + TypeScript console with 15 screens, five themes, nine languages and a no-backend demo mode. Currently at v0.36.0 (milestone 36): the console is live on GitHub Pages and the Go service runs on Render with Neon PostgreSQL; the Java service is built and tested but not hosted yet.",
-      "features": [
-        "Four-layer design: a deterministic event and policy layer (rules, dedup, threading, attention budget), AI attention intelligence (built-in heuristic, optional Ollama or Claude behind a timeout, rate cap and circuit breaker), delivery through a durable queue with retries and dead letters, and a feedback layer.",
-        "Critical events (security alerts, outages, failed payments) never touch AI, are never merged, muted or delayed, and only a rule can make an event critical, so an agent cannot declare its own event severe. Tests pin this.",
-        "Rules that match payload content (for example attempt > 3), edited at run time with locked critical rules and strict YAML; a rolling attention budget holds extra events for the digest instead of dropping them.",
-        "AgentPulse for AI agents: an events API with trace IDs and telemetry that renders each run as a timeline (tokens, cost, retries, decision per step), an MCP server with four tools, and a dependency-free Python SDK.",
-        "Provider-agnostic delivery: email through SMTP or Novu, Slack, Teams and SMS (mock, HTTP or Amazon SNS), with feedback (opened, dismissed, undo, always, never) turned into suggestions an admin reviews and never applied silently.",
-        "Production basics: sign-in with sessions, CSRF and roles, sign-up with admin approval, versioned Go and Java images on GHCR, Prometheus metrics, Docker Compose and Kubernetes manifests, and CI with golangci-lint, govulncheck and a shared HTTP contract replayed by both services."
-      ],
-      "stack": [
-        "Go",
-        "Java",
-        "React",
-        "TypeScript",
-        "PostgreSQL",
-        "Redis",
-        "MCP",
-        "Python SDK",
-        "Docker",
-        "Kubernetes",
-        "GitHub Actions",
-        "Neon",
-        "Render",
-        "Novu"
-      ],
-      "why": "Most notification systems optimise for delivery. This one treats attention as the scarce resource, keeping critical alerts deterministic and using AI only where a wrong call is cheap."
-    },
-    {
-      "title": "Quick-Comers Observability POC",
-      "subtitle": "Observability proof of concept",
-      "github": "https://github.com/rtrtarun/quick-comers-observability-poc",
-      "demo": "",
-      "shots": [] as { src: string; caption: string }[],
-      "image": "",
-      "whatItDoes": "A multi-module Maven project that adds request tracing, context propagation and metrics to a Spring Boot Order Service. A reusable observability-core module provides the tracing and metrics helpers, and the whole setup runs locally with Docker Compose alongside an OpenTelemetry Collector and Prometheus.",
-      "features": [
-        "Reusable observability-core module with a trace context holder, servlet filter, interceptor and metrics service.",
-        "Trace ids propagate across the order, inventory and payment flow and appear in logs through the logback pattern, so logs and traces can be correlated.",
-        "Metrics exposed for Prometheus scraping, with an OpenTelemetry Collector forwarding traces to a backend.",
-        "One-command local demo with Docker Compose, plus Actuator health and readiness endpoints."
-      ],
-      "stack": [
-        "Java",
-        "Spring Boot",
-        "Maven",
-        "OpenTelemetry",
-        "Prometheus",
-        "Docker"
-      ],
-      "why": "Shows how to make a request traceable end to end with a small shared library, so any service can get correlated logs, traces and metrics without custom wiring."
+      "degree": "Bachelor of Technology (B.Tech)",
+      "field": "Mechanical Engineering",
+      "school": "Indian Institute of Technology Bhubaneswar",
+      "short": "IIT Bhubaneswar",
+      "period": "Graduated 2021",
+      "location": "Bhubaneswar, Odisha, India"
     }
   ],
-  "education": [],
   "certifications": [
     {
       "title": "Claude Partner Badge - Claude Code",
@@ -1257,6 +1202,7 @@ export const PORTFOLIO = {
       "DB-Agent (owner): hybrid RAG over database schemas, code-to-table intelligence, SQL analysis and an MCP server with 8+ tools, built toward a multi-agent design.",
       "Offering Analysis Assistant: natural-language summaries and RAG that explain why content deliveries are blocked and who to contact.",
       "Vertex Internal Agents Platform: deploy agents on schedules with a chosen model, MCP and connector access, Langfuse telemetry, FinOps and criteria-based scoring for A/B testing, on Azure with Terraform and CI/CD.",
+      "Personal builds: AgentPulse (attention orchestration with agent traces and an MCP server), Taskify (five task agents behind a tool registry and human approval) and Jeevora (human-governed AI in a care workflow).",
       "Certified: Claude Certified Architect, Claude Code partner badge, and Google Cloud Gemini Enterprise and Agent Development Kit credentials."
     ]
   }

@@ -1,22 +1,24 @@
-import RagField from './ui/RagField'
-import Hud from './ui/Hud'
-import { Contact, Development, Experience, Labs, Landing } from './ui/Sections'
-import { useScrollRig } from './lib/useScrollRig'
+import Nav from './ui/Nav'
+import Hero from './ui/Hero'
+import Projects from './ui/Projects'
+import Experience from './ui/Experience'
+import Education from './ui/Education'
+import Skills from './ui/Skills'
+import Contact from './ui/ContactConsole'
 
 export default function App() {
-  useScrollRig()
   return (
-    <div className="scanlines">
-      <RagField />
-      <Hud />
-      {/* Scroll track. Each section's content sits over the fixed vector-search canvas. */}
-      <main id="scroll-root" className="relative z-10">
-        <Landing />
+    <>
+      <div className="backdrop" aria-hidden />
+      <Nav />
+      <main>
+        <Hero />
         <Experience />
-        <Development />
-        <Labs />
+        <Projects />
+        <Education />
+        <Skills />
         <Contact />
       </main>
-    </div>
+    </>
   )
 }

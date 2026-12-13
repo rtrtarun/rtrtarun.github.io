@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react'
+
+export type Theme = 'dark' | 'light'
+
+function read(): Theme {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+}
+
+/** Dark/light theme, remembered in localStorage (index.html applies it before first paint). */
+export function useTheme() {
+  const [theme, setTheme] = useState<Theme>(read)
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('theme', theme) } catch { /* private mode */ }
+  }, [theme])
+  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))] as const
+}
+
+/** Stop the page behind an overlay from scrolling while it is open. */
+export function useScrollLock(active = true) {
+  useEffect(() => {
+    if (!active) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [active])
+}
+
+/** Which section is on screen, for the nav highlight. */
+export function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState(ids[0])
+  useEffect(() => {
+    const seen = new Map<string, number>()
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0))
+        let best = active, score = 0
+        seen.forEach((v, k) => { if (v > score) { score = v; best = k } })
+        if (score > 0) setActive(best)
+      },
+      { rootMargin: '-30% 0px -50% 0px', threshold: [0, 0.1, 0.5, 1] },
+    )
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el) })
+    return () => io.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids.join()])
+  return active
+}
+
+/** Tiny hash route for project case studies: #/projects/<slug>. */
+export function useProjectRoute() {
+  const get = () => {
+    const m = window.location.hash.match(/^#\/projects\/([\w-]+)/)
+    return m ? m[1] : null
+  }
+  const [slug, setSlug] = useState<string | null>(get)
+  useEffect(() => {
+    const on = () => setSlug(get())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  return slug
+}

@@ -1,20 +1,24 @@
-# Rongali Tarun | AI Engineering Portfolio
+# Rongali Tarun | Agentic AI Engineer
 
-An immersive 3D portfolio: a glass-and-gear AI/software "Core" you scroll into. Built with React, TypeScript, React Three Fiber, custom GLSL shaders, GSAP ScrollTrigger and Lenis.
+Personal portfolio. React, TypeScript and Tailwind CSS on Vite, with no 3D or canvas rendering.
 
-## Scenes
+## Sections
 
-| # | Scene | Content (from `src/content.ts`) |
+| # | Section | Content |
 | --- | --- | --- |
-| 00 | The Core | Name, role, "Enter the system" |
-| 01 | The Cognitive Engine | AI work: roles and clickable work items with full stories |
-| 02 | The System Pipeline | Backend/cloud engineering and personal projects |
-| 03 | The Experiments | Skill stack (clickable explanations) and certifications |
-| 04 | Console | Contact form, resume, links, book a call |
+| 00 | Hero | Role, tagline, an animated agent-run trace, headline numbers |
+| 01 | Projects | Gist cards; each opens a full case study at `#/projects/<slug>` (problem, architecture, features, guardrails, screenshots, status) |
+| 02 | Experience | About, current focus, and the work history with clickable stories |
+| 03 | Skills | Skill groups (some explain themselves) and certifications |
+| 04 | Contact | Contact form, links, resume |
 
 ## Edit your content
 
-All text lives in [src/content.ts](src/content.ts) (name, about, experience, projects, skills, certifications, links, contact). Replace the resume at `public/resume_sde_detailed.pdf` and the photo at `public/assets/tarun.jpg`.
+- Projects: [src/projects.ts](src/projects.ts). Screenshots live in `public/assets/<project>/` as WebP.
+- Everything else (about, experience, skills, certifications, links, contact): [src/content.ts](src/content.ts).
+- Resume: `public/resume_sde_detailed.pdf`. Photo: `public/assets/tarun.jpg`.
+
+A project without a UI can set `terminal` (a real request and response) instead of screenshots; with neither, its architecture is shown on the card.
 
 ## Run locally
 
@@ -26,19 +30,18 @@ npm run build    # outputs dist/
 
 ## Contact form
 
-Same as before: set `contact.formUrl` in `src/content.ts` to your Google Apps Script web app URL (script in [integrations/google-apps-script/Code.gs](integrations/google-apps-script/Code.gs); setup steps are in the file header). With no URL set, the form opens the visitor's email app instead.
+Set `contact.formUrl` in `src/content.ts` to your Google Apps Script web app URL (script in [integrations/google-apps-script/Code.gs](integrations/google-apps-script/Code.gs); setup steps are in the file header). With no URL set, the form opens the visitor's email app instead.
 
 ## Deploy on GitHub Pages
 
-A workflow in `.github/workflows/deploy.yml` builds and publishes on every push to `main`. One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+`.github/workflows/deploy.yml` builds and publishes on every push to `main`. One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 ## Structure
 
 ```
 src/
-├── content.ts            # all editable content
-├── scene/                # R3F: Core, particles, grid, fog, camera rig, post-processing
-├── shaders/              # GLSL: noise, Fresnel shell, neural nodes/edges, particles, grid
-├── lib/                  # scroll rig (Lenis + GSAP), shared state
-└── ui/                   # glass HUD, scene content, contact console
+├── content.ts      # profile, experience, skills, certifications, links
+├── projects.ts     # project gists and case studies
+├── lib/            # theme, scroll lock, active section, project route
+└── ui/             # Nav, Hero, Projects (cards + case study), Experience, Skills, Contact
 ```

@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { PORTFOLIO as P } from '../content'
 import { asset } from '../lib/asset'
+import { Hl, SectionHead, tone } from './kit'
 
-const field = 'w-full rounded-sm border border-white/15 bg-black/40 px-3 py-2 font-mono text-sm text-cyan outline-none transition focus:border-gold/70 focus:shadow-[0_0_20px_rgba(255,184,64,.15)]'
-const label = 'mb-1 block font-mono text-[10px] tracking-[0.25em] text-slate-400'
+const field = 'w-full rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted/60 focus:border-accent'
+const label = 'mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted'
 
 /**
- * Terminal-style contact form. Same behaviour as the old site: honeypot field, posts to the
- * Apps Script URL when contact.formUrl is set, otherwise falls back to the visitor's mail app.
+ * Contact form: honeypot field, posts to the Apps Script URL when contact.formUrl is set,
+ * otherwise falls back to the visitor's mail app.
  */
-export default function ContactConsole() {
+export default function Contact() {
   const [status, setStatus] = useState<{ msg: string; bad?: boolean }>({ msg: '' })
   const [busy, setBusy] = useState(false)
 
@@ -18,71 +19,80 @@ export default function ContactConsole() {
     const form = e.currentTarget
     const f = new FormData(form)
     if (f.get('website')) return // honeypot
-    if (!form.checkValidity()) { setStatus({ msg: '> ERROR: fill every required field with valid details.', bad: true }); form.reportValidity(); return }
+    if (!form.checkValidity()) { setStatus({ msg: 'Fill every required field with valid details.', bad: true }); form.reportValidity(); return }
 
     if (!P.contact.formUrl) {
       const body = `Name: ${f.get('firstName')} ${f.get('lastName')}\nEmail: ${f.get('email')}\nPhone: ${f.get('phone')}\nReason: ${f.get('reason')}\n\n${f.get('message')}`
       location.href = `mailto:${P.links.email}?subject=${encodeURIComponent('Portfolio enquiry: ' + f.get('reason'))}&body=${encodeURIComponent(body)}`
       return
     }
-    setBusy(true); setStatus({ msg: '> TRANSMITTING…' })
+    setBusy(true); setStatus({ msg: 'Sending…' })
     try {
       // Apps Script sends no CORS headers, so the response is opaque (no-cors).
       await fetch(P.contact.formUrl, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(f as unknown as Record<string, string>) })
-      form.reset(); setStatus({ msg: '> MESSAGE RECEIVED. I will get back to you soon.' })
+      form.reset(); setStatus({ msg: 'Message received. I will get back to you soon.' })
     } catch {
-      setStatus({ msg: `> TRANSMISSION FAILED. Email me at ${P.links.email}`, bad: true })
+      setStatus({ msg: `Sending failed. Email me at ${P.links.email}`, bad: true })
     }
     setBusy(false)
   }
 
+  const links: [string, string][] = [
+    ['GitHub', P.links.github],
+    ['LinkedIn', P.links.linkedin],
+    ['Credly', P.links.credly],
+    ['Resume', asset(P.resumeUrl)],
+  ]
+
   return (
-    <div className="glass rounded-sm p-6">
-      <p className="font-mono text-[10px] tracking-[0.3em] text-slate-500">CHAPTER VI</p>
-      <h2 className="text-3xl font-light text-white">Reach out to me!</h2>
-      <p className="mt-1 text-sm text-slate-400">Discuss a project or just want to say hi? My inbox is open for all.</p>
-      <ul className="my-4 grid grid-cols-3 gap-3 font-mono text-[11px]">
-        <li className="rounded-sm border border-white/10 p-2"><span className="block text-[9px] tracking-[0.2em] text-slate-500">ROLE</span><span className="text-slate-200">{P.contact.role}</span></li>
-        <li className="rounded-sm border border-white/10 p-2"><span className="block text-[9px] tracking-[0.2em] text-slate-500">LOCATION</span><span className="text-slate-200">{P.contact.location}</span></li>
-        <li className="rounded-sm border border-white/10 p-2"><span className="block text-[9px] tracking-[0.2em] text-slate-500">OPEN FOR OPPORTUNITIES</span><span className="text-emerald-400">{P.contact.openToWork ? 'Yes' : 'No'}</span></li>
-      </ul>
-      <div className="mb-4 flex items-center gap-2 font-mono text-[11px] text-slate-400">
-        <i className="h-2 w-2 rounded-full bg-red-400/80" /><i className="h-2 w-2 rounded-full bg-gold/80" /><i className="h-2 w-2 rounded-full bg-emerald-400/80" />
-        <span className="ml-2 tracking-[0.2em]">tarun@core:~$ ./contact {P.contact.openToWork && <span className="text-emerald-400">--open-to-work</span>}</span>
+    <section id="contact" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
+      <SectionHead index="05" title="Contact" hue="pink" intro={<>Building agents that need to be <Hl>trusted</Hl>? Let's talk.</>} />
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
+        <div className="card edge tint flex flex-col p-6" style={tone('var(--pink)')}>
+          <p className="text-fg-2">Hiring, a project, or just want to compare notes on agents, evals and MCP. My inbox is open.</p>
+          <a href={`mailto:${P.links.email}`} className="mt-5 break-all text-lg font-semibold text-pink hover:underline">{P.links.email}</a>
+          <dl className="mt-6 grid gap-3 text-sm">
+            <div className="flex justify-between border-b border-line pb-3"><dt className="text-muted">Role</dt><dd className="font-semibold text-violet">{P.contact.role}</dd></div>
+            <div className="flex justify-between border-b border-line pb-3"><dt className="text-muted">Location</dt><dd className="font-semibold text-sky">{P.contact.location}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">Open to opportunities</dt><dd className={`font-semibold ${P.contact.openToWork ? 'text-accent' : 'text-fg'}`}>{P.contact.openToWork ? 'Yes' : 'No'}</dd></div>
+          </dl>
+          <div className="mt-auto flex flex-wrap gap-2 pt-8">
+            {links.filter(([, u]) => u).map(([l, u]) => (
+              <a key={l} href={u} target="_blank" rel="noopener" className="rounded-lg border border-line px-3 py-1.5 text-sm text-fg-2 transition hover:border-line-2 hover:text-fg">{l} ↗</a>
+            ))}
+            {P.bookCallUrl && <a href={P.bookCallUrl} target="_blank" rel="noopener" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink">Book a call</a>}
+          </div>
+        </div>
+
+        <form onSubmit={onSubmit} noValidate className="card edge tint space-y-4 p-6" style={tone('var(--violet)')}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div><label className={label} htmlFor="fn">First name</label><input id="fn" name="firstName" required maxLength={60} className={field} /></div>
+            <div><label className={label} htmlFor="ln">Last name</label><input id="ln" name="lastName" required maxLength={60} className={field} /></div>
+            <div><label className={label} htmlFor="em">Email</label><input id="em" name="email" type="email" required maxLength={120} className={field} /></div>
+            <div><label className={label} htmlFor="ph">Phone</label><input id="ph" name="phone" type="tel" required maxLength={30} pattern="[0-9+()\- ]{6,}" className={field} /></div>
+          </div>
+          <div>
+            <label className={label} htmlFor="rs">Reason</label>
+            <select id="rs" name="reason" required defaultValue="" className={field}>
+              <option value="" disabled>Choose a reason…</option>
+              {P.contact.reasons.map((r) => <option key={r} value={r}>{r}</option>)}
+            </select>
+          </div>
+          <div><label className={label} htmlFor="ms">Message</label><textarea id="ms" name="message" required rows={5} maxLength={2000} className={field} /></div>
+          {/* honeypot: hidden from humans, bots fill it */}
+          <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />
+          <div className="flex flex-wrap items-center gap-4">
+            <button disabled={busy} className="rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition hover:brightness-110 disabled:opacity-50">
+              {busy ? 'Sending…' : 'Send message →'}
+            </button>
+            <p role="status" className={`text-sm ${status.bad ? 'text-red-400' : 'text-accent'}`}>{status.msg}</p>
+          </div>
+        </form>
       </div>
-      <form onSubmit={onSubmit} noValidate className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div><label className={label} htmlFor="fn">FIRST_NAME</label><input id="fn" name="firstName" required maxLength={60} className={field} /></div>
-          <div><label className={label} htmlFor="ln">LAST_NAME</label><input id="ln" name="lastName" required maxLength={60} className={field} /></div>
-          <div><label className={label} htmlFor="em">EMAIL</label><input id="em" name="email" type="email" required maxLength={120} className={field} /></div>
-          <div><label className={label} htmlFor="ph">PHONE</label><input id="ph" name="phone" type="tel" required maxLength={30} pattern="[0-9+()\- ]{6,}" className={field} /></div>
-        </div>
-        <div>
-          <label className={label} htmlFor="rs">REASON</label>
-          <select id="rs" name="reason" required defaultValue="" className={field}>
-            <option value="" disabled>Choose a reason…</option>
-            {P.contact.reasons.map((r) => <option key={r} value={r}>{r}</option>)}
-          </select>
-        </div>
-        <div><label className={label} htmlFor="ms">MESSAGE</label><textarea id="ms" name="message" required rows={4} maxLength={2000} className={field} /></div>
-        {/* honeypot: hidden from humans, bots fill it */}
-        <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />
-        <div className="flex flex-wrap items-center gap-4">
-          <button disabled={busy} className="rounded-sm border border-gold/60 bg-gold/10 px-6 py-3 font-mono text-xs tracking-[0.3em] text-gold transition hover:bg-gold/20 disabled:opacity-50">
-            {busy ? 'SENDING…' : 'TRANSMIT →'}
-          </button>
-          {P.bookCallUrl && <a href={P.bookCallUrl} target="_blank" rel="noopener" className="font-mono text-xs tracking-[0.25em] text-cyan hover:text-gold">BOOK A CALL</a>}
-          <a href={asset(P.resumeUrl)} target="_blank" rel="noopener" className="font-mono text-xs tracking-[0.25em] text-cyan hover:text-gold">RESUME</a>
-        </div>
-        <p role="status" className={`font-mono text-xs ${status.bad ? 'text-red-400' : 'text-emerald-400'}`}>{status.msg}</p>
-      </form>
-      <div className="mt-5 flex flex-wrap gap-5 border-t border-white/10 pt-4 font-mono text-[11px] tracking-[0.2em] text-slate-400">
-        <a className="hover:text-gold" href={P.links.github} target="_blank" rel="noopener">GITHUB</a>
-        <a className="hover:text-gold" href={P.links.linkedin} target="_blank" rel="noopener">LINKEDIN</a>
-        <a className="hover:text-gold" href={P.links.credly} target="_blank" rel="noopener">CREDLY</a>
-        <a className="hover:text-gold" href={`mailto:${P.links.email}`}>{P.links.email}</a>
-      </div>
-      <p className="mt-4 font-mono text-[10px] text-slate-600">© {new Date().getFullYear()} {P.name}</p>
-    </div>
+      <footer className="mt-20 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 font-mono text-xs text-muted">
+        <span>© {new Date().getFullYear()} {P.name}</span>
+        <span>Built with React, TypeScript and Tailwind CSS.</span>
+      </footer>
+    </section>
   )
 }
