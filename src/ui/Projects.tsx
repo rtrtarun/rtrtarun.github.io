@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { PROJECTS, type Exchange, type Lane, type Project } from '../projects'
 import { asset } from '../lib/asset'
-import { useProjectRoute, useScrollLock } from '../lib/theme'
+import { ALL_PROJECTS, useProjectRoute, useScrollLock } from '../lib/theme'
 import { ButtonLink, Emph, GitHubIcon, Hl, Lead, Modal, SectionHead, tone, ToneTag } from './kit'
 
 const open = (slug: string) => { window.location.hash = `#/projects/${slug}` }
+const openAll = () => { window.location.hash = '#/projects' }
+
+/** How many projects are shown on the page; the rest are in the all-projects popup. */
+const MAIN = 4
 function close() {
   history.pushState(null, '', window.location.pathname + window.location.search)
   window.dispatchEvent(new HashChangeEvent('hashchange'))
@@ -178,7 +182,7 @@ function CaseStudy({ p }: { p: Project }) {
       <div id="case-sheet" className="sheet h-full overflow-y-auto">
         <div className="sticky top-0 z-10 border-b border-line bg-bg/85 backdrop-blur-xl">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5 md:px-8">
-            <button onClick={close} className="text-sm text-muted hover:text-fg">← All projects</button>
+            <button onClick={openAll} className="text-sm text-muted hover:text-fg">← All projects</button>
             <p className="hidden truncate font-mono text-xs text-muted sm:block">projects / {p.slug}</p>
             <div className="flex gap-1">
               <button onClick={() => open(prev.slug)} className="rounded-md px-2.5 py-1 text-sm text-muted hover:bg-card-2 hover:text-fg" aria-label={`Previous: ${prev.title}`}>←</button>
@@ -290,18 +294,102 @@ function CaseStudy({ p }: { p: Project }) {
   )
 }
 
+/* ---------- all projects popup ---------- */
+
+/** Smaller preview for the popup: the screenshot, or the architecture as one line per stage. */
+function MiniCover({ p }: { p: Project }) {
+  if (p.cover || p.terminal) return <Cover p={p} />
+  return (
+    <div className="relative aspect-[16/9] overflow-hidden border-b border-line bg-card-2">
+      <p className="absolute left-4 top-3 font-mono text-[10px] uppercase tracking-wider text-muted">architecture</p>
+      <ol className="absolute inset-x-4 bottom-4 top-9 flex flex-col justify-center gap-2.5">
+        {p.flow.slice(0, 3).map((lane, i) => (
+          <li key={lane.name} className="min-w-0">
+            <p className="font-mono text-[10.5px] text-muted"><span style={{ color: p.accent }}>{String(i + 1).padStart(2, '0')}</span> {lane.name}</p>
+            <p className="truncate text-xs text-fg-2">{lane.nodes.join('  →  ')}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+function MiniCard({ p }: { p: Project }) {
+  return (
+    <article
+      onClick={() => open(p.slug)}
+      onKeyDown={(e) => { if (e.key === 'Enter') open(p.slug) }}
+      tabIndex={0} role="link" aria-label={`Open the ${p.title} case study`}
+      style={tone(p.accent)}
+      className="card card-hover edge tint group flex cursor-pointer flex-col overflow-hidden outline-none focus-visible:border-accent"
+    >
+      <MiniCover p={p} />
+      <div className="flex flex-1 flex-col p-5">
+        <p className="font-mono text-[10.5px] uppercase tracking-wider" style={{ color: p.accent }}>{p.kind}</p>
+        <h4 className="mt-1.5 text-xl font-semibold tracking-tight text-fg">{p.title}<span style={{ color: p.accent }}>.</span></h4>
+        {p.tagline && <p className="mt-0.5 text-[13px] font-medium italic" style={{ color: p.accent }}>{p.tagline}</p>}
+        <div className="mt-2"><Status p={p} /></div>
+        <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-fg-2">{p.gist}</p>
+        <div className="mt-4 flex flex-wrap gap-1.5">{p.stack.slice(0, 4).map((s) => <ToneTag key={s} color={p.accent}>{s}</ToneTag>)}</div>
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+          <span className="whitespace-nowrap text-sm font-semibold transition group-hover:translate-x-0.5" style={{ color: p.accent }}>Explore →</span>
+          <span className="flex items-center gap-3 whitespace-nowrap text-sm" onClick={(e) => e.stopPropagation()}>
+            {p.demo && <a href={p.demo} target="_blank" rel="noopener" className="text-muted hover:text-fg">Demo ↗</a>}
+            <a href={p.github} target="_blank" rel="noopener" aria-label={`${p.title} on GitHub`} className="flex items-center gap-1.5 text-muted hover:text-fg"><GitHubIcon /> Code</a>
+          </span>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function AllProjects() {
+  return (
+    <Modal wide color="var(--violet)" onClose={close}>
+      <p className="eyebrow pr-16" style={{ color: 'var(--violet)' }}>All projects · {PROJECTS.length}</p>
+      <h3 className="mt-2 pr-16 text-3xl font-semibold tracking-tight text-fg">Everything I've <Hl>built</Hl></h3>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-2">Open any project for the full case study: the problem, the architecture, the guardrails and where it stands.</p>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {PROJECTS.map((p) => <MiniCard key={p.slug} p={p} />)}
+      </div>
+    </Modal>
+  )
+}
+
+function MoreCard() {
+  const rest = PROJECTS.slice(MAIN)
+  return (
+    <button onClick={openAll} style={tone('var(--violet)')}
+      className="card card-hover edge tint group flex flex-col items-start gap-5 p-6 text-left lg:col-span-2 lg:flex-row lg:items-center lg:justify-between">
+      <span>
+        <span className="eyebrow" style={{ color: 'var(--violet)' }}>More projects</span>
+        <span className="mt-1 block text-2xl font-semibold tracking-tight text-fg">See all {PROJECTS.length} projects</span>
+        <span className="mt-1 block text-sm text-muted">Including {rest.map((p) => p.title).join(', ')}.</span>
+      </span>
+      <span className="flex items-center gap-4">
+        <span className="flex -space-x-1.5">
+          {PROJECTS.map((p) => <i key={p.slug} className="h-3.5 w-3.5 rounded-full border-2 border-bg" style={{ background: p.accent }} />)}
+        </span>
+        <span className="rounded-lg border px-4 py-2 text-sm font-semibold transition group-hover:translate-x-0.5" style={{ color: 'var(--violet)', borderColor: 'color-mix(in srgb, var(--violet) 45%, transparent)', background: 'color-mix(in srgb, var(--violet) 10%, transparent)' }}>View all →</span>
+      </span>
+    </button>
+  )
+}
+
 /* ---------- section ---------- */
 
 export default function Projects() {
-  const slug = useProjectRoute()
-  const current = PROJECTS.find((p) => p.slug === slug)
+  const route = useProjectRoute()
+  const current = PROJECTS.find((p) => p.slug === route)
   return (
     <section id="projects" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
       <SectionHead index="02" title="Projects" hue="violet" intro={<><Hl>Agents I've built</Hl>, and the systems that keep them honest.</>} />
       <p className="-mt-6 mb-10 max-w-2xl text-fg-2">Each card is the gist. Open one for the full case study: the problem, the architecture, the guardrails, screenshots of the running product, and an honest note on where it stands.</p>
       <div className="grid gap-5 lg:grid-cols-2">
-        {PROJECTS.map((p, i) => <Card key={p.slug} p={p} featured={i < 2} />)}
+        {PROJECTS.slice(0, MAIN).map((p, i) => <Card key={p.slug} p={p} featured={i < 2} />)}
+        {PROJECTS.length > MAIN && <MoreCard />}
       </div>
+      {route === ALL_PROJECTS && <AllProjects />}
       {current && <CaseStudy p={current} />}
     </section>
   )

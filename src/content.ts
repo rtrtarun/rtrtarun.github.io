@@ -153,10 +153,42 @@ export const PORTFOLIO = {
     "LLM evaluation": {
       "what": "Measuring how good, safe and consistent a language model's answers are.",
       "like": "Marking a student's answers against an answer key."
+    },
+    "Ollama": {
+      "what": "Runs open-source language models on your own machine, with no cloud account or per-call cost.",
+      "like": "Keeping a chef in your own kitchen instead of ordering takeaway."
+    },
+    "Golden datasets": {
+      "what": "A fixed, hand-checked set of questions and correct answers that an AI system is graded against every time it changes.",
+      "like": "The answer key a teacher marks every exam against."
+    },
+    "Regression gates": {
+      "what": "Automatic checks in CI that block a change if the AI got worse on cases it used to handle well.",
+      "like": "A bouncer who stops a new version at the door if it forgot something the old one knew."
+    },
+    "Agent tracing": {
+      "what": "Recording every step an AI agent takes (its plan, each tool call, tokens, cost and result) so a run can be replayed and debugged.",
+      "like": "A flight recorder for an AI agent."
+    },
+    "Prometheus": {
+      "what": "Collects numbers from running services over time (requests, errors, latency) so they can be graphed and alerted on.",
+      "like": "A nurse taking a patient's pulse every few seconds and writing it down."
+    },
+    "Transactional outbox": {
+      "what": "Saves a message in the same database transaction as the change it describes, then sends it later, so a crash can never lose or duplicate it.",
+      "like": "Writing a letter and putting it in the outbox in the same motion; the postman collects it even if you leave the room."
+    },
+    "Testcontainers": {
+      "what": "Starts real databases and services in throwaway Docker containers during tests, so code is tested against the real thing, not a fake.",
+      "like": "Rehearsing on the actual stage instead of a chalk outline on the floor."
+    },
+    "PostgreSQL row-level security": {
+      "what": "Rules inside the database that decide which rows each user can see or change, enforced on every query.",
+      "like": "A filing cabinet that only opens the drawers you are cleared for, whoever asks."
     }
   },
   "contact": {
-    "formUrl": "",
+    "formUrl": "https://script.google.com/macros/s/AKfycbzuZPIeoTsjyWihqcx-6PS7KgzIl6-d1ajZtAdx9JJ2wFwTl--1AxifYLYEZf911XY/exec",
     "reasons": [
       "Hiring: I have a job opportunity",
       "Project or freelance work",
@@ -208,7 +240,9 @@ export const PORTFOLIO = {
       "HTMX",
       "Tailwind CSS",
       "OpenAPI",
-      "GraphQL"
+      "GraphQL",
+      "REST APIs",
+      "Vite"
     ],
     "Cloud & Infra": [
       "AWS (Lambda, ECS, EKS, EC2, S3, RDS, SQS, SNS, Kinesis, Step Functions, CloudWatch)",
@@ -228,7 +262,9 @@ export const PORTFOLIO = {
       "Kafka",
       "Redis",
       "Debezium (CDC)",
-      "SQLAlchemy"
+      "SQLAlchemy",
+      "Flyway",
+      "PostgreSQL row-level security"
     ],
     "Observability & CI/CD": [
       "OpenTelemetry",
@@ -239,7 +275,8 @@ export const PORTFOLIO = {
       "Maven",
       "Jenkins",
       "CircleCI",
-      "Jira"
+      "Jira",
+      "Prometheus"
     ],
     "Testing": [
       "Unit testing",
@@ -247,6 +284,10 @@ export const PORTFOLIO = {
       "Mockito",
       "Karate",
       "Jest",
+      "pytest",
+      "Testcontainers",
+      "Property-based testing (jqwik)",
+      "ArchUnit",
       "Postman",
       "End-to-end testing"
     ],
@@ -254,7 +295,11 @@ export const PORTFOLIO = {
       "Microservices",
       "Event-driven architecture",
       "Distributed systems",
-      "Agile / Scrum"
+      "Agile / Scrum",
+      "Transactional outbox",
+      "Idempotent APIs",
+      "Contract-first design",
+      "OAuth2 / OIDC, JWT and RBAC"
     ],
     "AI": [
       "AI agent development",
@@ -274,11 +319,15 @@ export const PORTFOLIO = {
       "LLM-as-a-Judge",
       "DeepEval",
       "Ragas",
+      "Golden datasets",
+      "Regression gates",
+      "Agent tracing",
       "FinOps",
       "Claude",
       "Claude Code",
       "Azure OpenAI",
-      "AWS Bedrock"
+      "AWS Bedrock",
+      "Ollama"
     ]
   },
   "experience": [
@@ -1199,10 +1248,10 @@ export const PORTFOLIO = {
     "intro": "My current focus. I design the systems around AI agents: how they are evaluated, grounded, secured and deployed.",
     "points": [
       "Agent Evals platform: architecture and gap analysis, plus a REST API for runs, datasets, experiments and suites so evaluation clients no longer need direct database access.",
-      "DB-Agent (owner): hybrid RAG over database schemas, code-to-table intelligence, SQL analysis and an MCP server with 8+ tools, built toward a multi-agent design.",
+      "DB-Agent (owner): hybrid RAG over database schemas, code-to-table intelligence, SQL analysis and an MCP server with 17 tools, built toward a multi-agent design.",
       "Offering Analysis Assistant: natural-language summaries and RAG that explain why content deliveries are blocked and who to contact.",
       "Vertex Internal Agents Platform: deploy agents on schedules with a chosen model, MCP and connector access, Langfuse telemetry, FinOps and criteria-based scoring for A/B testing, on Azure with Terraform and CI/CD.",
-      "Personal builds: AgentPulse (attention orchestration with agent traces and an MCP server), Taskify (five task agents behind a tool registry and human approval) and Jeevora (human-governed AI in a care workflow).",
+      "Personal builds: AgentPulse (attention orchestration with agent traces and an MCP server), Taskify (five task agents behind a tool registry and human approval), Jeevora (human-governed AI in a care workflow) and an AI Evaluation Suite (safety-first grading of agent answers and tool calls, with regression gates in CI).",
       "Certified: Claude Certified Architect, Claude Code partner badge, and Google Cloud Gemini Enterprise and Agent Development Kit credentials."
     ]
   }

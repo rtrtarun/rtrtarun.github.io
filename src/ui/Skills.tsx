@@ -9,6 +9,10 @@ const INFO = P.skillInfo as Record<string, { what: string; like: string }>
 // AI first: it is the focus of the page.
 const ORDER = ['AI', ...Object.keys(P.skills).filter((k) => k !== 'AI')]
 
+// The last card stretches over the columns left empty in its row (2 columns at md, 3 at lg).
+const REST = ORDER.length - 1
+const LAST_SPAN = [REST % 2 === 1 ? 'md:col-span-2' : '', ['', 'lg:col-span-3', 'lg:col-span-2'][REST % 3]].join(' ')
+
 export default function Skills() {
   const [sel, setSel] = useState<{ name: string; hue: string; group: string } | null>(null)
   const info = sel ? INFO[sel.name] : null
@@ -21,7 +25,7 @@ export default function Skills() {
           const hue = group === 'AI' ? 'var(--accent)' : GROUP_HUES[(gi - 1) % GROUP_HUES.length]
           const list = (P.skills as Record<string, string[]>)[group]
           return (
-            <div key={group} className={`card edge tint p-5 ${group === 'AI' ? 'md:col-span-2 lg:col-span-3' : ''}`} style={tone(hue)}>
+            <div key={group} className={`card edge tint p-5 ${group === 'AI' ? 'md:col-span-2 lg:col-span-3' : gi === ORDER.length - 1 ? LAST_SPAN : ''}`} style={tone(hue)}>
               <h3 className="eyebrow flex items-center gap-2 font-semibold" style={{ color: hue }}><i className="h-2 w-2 rounded-full" style={{ background: hue }} />{group === 'AI' ? 'AI & agents' : group}</h3>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {list.map((s) => {

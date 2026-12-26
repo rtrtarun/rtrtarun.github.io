@@ -30,7 +30,7 @@ npm run build    # outputs dist/
 
 ## Contact form
 
-Set `contact.formUrl` in `src/content.ts` to your Google Apps Script web app URL (script in [integrations/google-apps-script/Code.gs](integrations/google-apps-script/Code.gs); setup steps are in the file header). With no URL set, the form opens the visitor's email app instead.
+Messages are stored in a Google Sheet and emailed to you by a small Google Apps Script ([integrations/google-apps-script/Code.gs](integrations/google-apps-script/Code.gs), setup steps in its header). Deploy it as a web app, then set `contact.formUrl` in `src/content.ts` to its `/exec` URL. The form shows whether the message was stored; it is rate-limited per sender and has a honeypot for bots. With no URL set, the form opens the visitor's email app instead.
 
 ## Deploy on GitHub Pages
 

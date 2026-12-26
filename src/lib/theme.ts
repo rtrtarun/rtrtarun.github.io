@@ -47,11 +47,14 @@ export function useActiveSection(ids: string[]) {
   return active
 }
 
-/** Tiny hash route for project case studies: #/projects/<slug>. */
+/** Hash route value for the all-projects popup (#/projects). */
+export const ALL_PROJECTS = 'all'
+
+/** Tiny hash route: #/projects/<slug> for a case study, #/projects for the all-projects popup. */
 export function useProjectRoute() {
   const get = () => {
-    const m = window.location.hash.match(/^#\/projects\/([\w-]+)/)
-    return m ? m[1] : null
+    const m = window.location.hash.match(/^#\/projects(?:\/([\w-]+))?\/?$/)
+    return m ? (m[1] ?? ALL_PROJECTS) : null
   }
   const [slug, setSlug] = useState<string | null>(get)
   useEffect(() => {

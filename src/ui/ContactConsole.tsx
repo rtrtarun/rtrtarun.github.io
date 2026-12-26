@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { PORTFOLIO as P } from '../content'
 import { asset } from '../lib/asset'
-import { Hl, SectionHead, tone } from './kit'
+import { BadgeIcon, DocumentIcon, GitHubIcon, Hl, LinkedInIcon, SectionHead, tone } from './kit'
 
 const field = 'w-full rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted/60 focus:border-accent'
 const label = 'mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted'
 
 /**
- * Contact form: honeypot field, posts to the Apps Script URL when contact.formUrl is set,
- * otherwise falls back to the visitor's mail app.
+ * Contact form: honeypot field, posts to the Google Apps Script web app in contact.formUrl,
+ * which stores the message in a Google Sheet and emails it (integrations/google-apps-script/Code.gs).
+ * With no URL set it falls back to the visitor's mail app.
  */
 export default function Contact() {
   const [status, setStatus] = useState<{ msg: string; bad?: boolean }>({ msg: '' })
@@ -28,20 +29,24 @@ export default function Contact() {
     }
     setBusy(true); setStatus({ msg: 'Sending…' })
     try {
-      // Apps Script sends no CORS headers, so the response is opaque (no-cors).
-      await fetch(P.contact.formUrl, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(f as unknown as Record<string, string>) })
-      form.reset(); setStatus({ msg: 'Message received. I will get back to you soon.' })
+      // A form-encoded POST is a "simple" request (no preflight); Apps Script's reply allows any origin, so it can be read.
+      const res = await fetch(P.contact.formUrl, { method: 'POST', body: new URLSearchParams(f as unknown as Record<string, string>) })
+      const reply = (await res.text()).trim()
+      if (reply === 'ok') { form.reset(); setStatus({ msg: 'Message sent. Thank you, I will get back to you soon.' }) }
+      else if (reply === 'limited') setStatus({ msg: `Too many messages in the last hour. Please try later or email ${P.links.email}.`, bad: true })
+      else if (reply === 'invalid') setStatus({ msg: 'Some details look wrong. Check your email and phone number.', bad: true })
+      else throw new Error(reply)
     } catch {
-      setStatus({ msg: `Sending failed. Email me at ${P.links.email}`, bad: true })
+      setStatus({ msg: `Sending failed. Please email me at ${P.links.email}.`, bad: true })
     }
     setBusy(false)
   }
 
-  const links: [string, string][] = [
-    ['GitHub', P.links.github],
-    ['LinkedIn', P.links.linkedin],
-    ['Credly', P.links.credly],
-    ['Resume', asset(P.resumeUrl)],
+  const links: [string, string, React.ReactNode, string][] = [
+    ['GitHub', P.links.github, <GitHubIcon />, 'var(--fg)'],
+    ['LinkedIn', P.links.linkedin, <LinkedInIcon />, '#0a66c2'],
+    ['Credly', P.links.credly, <BadgeIcon />, '#ff6b00'],
+    ['Resume', asset(P.resumeUrl), <DocumentIcon />, 'var(--accent)'],
   ]
 
   return (
@@ -56,9 +61,12 @@ export default function Contact() {
             <div className="flex justify-between border-b border-line pb-3"><dt className="text-muted">Location</dt><dd className="font-semibold text-sky">{P.contact.location}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Open to opportunities</dt><dd className={`font-semibold ${P.contact.openToWork ? 'text-accent' : 'text-fg'}`}>{P.contact.openToWork ? 'Yes' : 'No'}</dd></div>
           </dl>
-          <div className="mt-auto flex flex-wrap gap-2 pt-8">
-            {links.filter(([, u]) => u).map(([l, u]) => (
-              <a key={l} href={u} target="_blank" rel="noopener" className="rounded-lg border border-line px-3 py-1.5 text-sm text-fg-2 transition hover:border-line-2 hover:text-fg">{l} ↗</a>
+          <div className="mt-auto grid grid-cols-2 gap-2 pt-8">
+            {links.filter(([, u]) => u).map(([l, u, icon, c]) => (
+              <a key={l} href={u} target="_blank" rel="noopener" aria-label={`${l} (opens in a new tab)`}
+                className="group inline-flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm text-fg-2 transition hover:border-line-2 hover:text-fg">
+                <span className="flex" style={{ color: c }}>{icon}</span>{l}<span className="ml-auto text-muted transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+              </a>
             ))}
             {P.bookCallUrl && <a href={P.bookCallUrl} target="_blank" rel="noopener" className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink">Book a call</a>}
           </div>

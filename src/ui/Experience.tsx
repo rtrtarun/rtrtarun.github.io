@@ -100,12 +100,10 @@ export default function Experience() {
   return (
     <section id="experience" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
       <SectionHead index="01" title="Experience" hue="accent" intro={<>Building <Hl>production AI agents</Hl> today: platforms, evals, MCP and RAG.</>} />
-      <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
-        <div className="space-y-4 text-[15px] leading-relaxed text-fg-2">{P.about.map((a) => <p key={a}><Emph text={a} terms={KEY} /></p>)}</div>
-        <div className="grid gap-4">
-          <Focus {...P.aiHighlight} color="var(--accent)" label="Now" />
-          <Focus {...P.devHighlight} color="var(--sky)" label="Foundation" />
-        </div>
+      <div className="max-w-4xl space-y-4 text-[16px] leading-relaxed text-fg-2">{P.about.map((a) => <p key={a}><Emph text={a} terms={KEY} /></p>)}</div>
+      <div className="mt-10 grid gap-5 lg:grid-cols-2">
+        <Focus {...P.aiHighlight} color="var(--accent)" label="Now" />
+        <Focus {...P.devHighlight} color="var(--sky)" label="Foundation" />
       </div>
 
       <div className="mt-16 flex flex-wrap items-end justify-between gap-4">
