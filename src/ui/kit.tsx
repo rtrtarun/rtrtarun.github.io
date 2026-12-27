@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useScrollLock } from '../lib/theme'
+import { Reveal } from '../lib/motion'
 
 export const Tag = ({ children }: { children: React.ReactNode }) => (
   <span className="inline-flex items-center rounded-md border border-line bg-card-2 px-2 py-0.5 font-mono text-[11px] text-fg-2">{children}</span>
@@ -11,7 +12,7 @@ export function ButtonLink({ href, children, primary, newTab = true, label }: { 
       href={href}
       aria-label={label}
       {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}
-      className={`inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium transition-colors active:translate-y-px ${
+      className={`inline-flex h-11 items-center gap-2 rounded-lg px-5 text-sm font-medium transition-[background-color,border-color,filter,transform] active:scale-[0.98] ${
         primary
           ? 'bg-accent text-accent-ink hover:brightness-110'
           : 'border border-line-2 bg-card text-fg hover:bg-card-2'
@@ -39,10 +40,10 @@ export const Hl = ({ children }: { children: React.ReactNode }) => <>{children}<
 
 export function SectionHead({ title, intro }: { index?: string; title: string; intro?: React.ReactNode; hue?: Hue }) {
   return (
-    <div className="mb-10 max-w-3xl">
+    <Reveal className="mb-10 max-w-3xl">
       <p className="text-sm font-medium text-accent">{title}</p>
-      {intro && <h2 className="mt-3 text-3xl font-semibold tracking-tight text-fg md:text-5xl md:leading-[1.1]">{intro}</h2>}
-    </div>
+      {intro && <h2 className="mt-3 text-3xl font-medium tracking-tight text-fg md:text-5xl md:leading-[1.1]">{intro}</h2>}
+    </Reveal>
   )
 }
 
@@ -66,8 +67,11 @@ export function Rich({ text, color = 'var(--fg)', terms = [] }: { text: string; 
 }
 
 /** A sub-heading inside a page or popup. */
-export const SubHead = ({ children, small }: { children: React.ReactNode; color?: string; small?: boolean }) => (
-  <h4 className={`font-semibold tracking-tight text-fg ${small ? 'text-[15px]' : 'text-lg'}`}>{children}</h4>
+export const SubHead = ({ children, small, color }: { children: React.ReactNode; color?: string; small?: boolean }) => (
+  <h4 className={`flex items-center gap-2.5 font-medium tracking-tight text-fg ${small ? 'text-[15px]' : 'text-lg'}`}>
+    {color && <i aria-hidden className={`w-1 flex-none rounded-full ${small ? 'h-3.5' : 'h-4'}`} style={{ background: color }} />}
+    {children}
+  </h4>
 )
 
 /** Colour the given key terms wherever they appear in a sentence. */
@@ -105,6 +109,23 @@ export const LinkedInIcon = () => (
 /** A credential badge, for Credly. */
 export const BadgeIcon = () => (
   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="9" r="6" /><path d="m9 14.5-1.5 7.5 4.5-2.5 4.5 2.5-1.5-7.5" /><path d="m10 9 1.5 1.5L14.5 7.5" /></svg>
+)
+
+/** Line icons at one size and stroke, for the nav controls. */
+const line = { viewBox: '0 0 24 24', width: 16, height: 16, fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
+export const SunIcon = () => (
+  <svg {...line}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+)
+export const MoonIcon = () => (
+  <svg {...line}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" /></svg>
+)
+export const MenuIcon = () => (
+  <svg {...line}><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+)
+
+/** A small muted dot that marks list items. */
+export const Bullet = ({ color }: { color?: string }) => (
+  <i aria-hidden className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-muted" style={color ? { background: color } : undefined} />
 )
 
 /** A document, for the résumé. */
