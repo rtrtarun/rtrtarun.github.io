@@ -383,7 +383,7 @@ export default function Projects() {
   const current = PROJECTS.find((p) => p.slug === route)
   return (
     <section id="projects" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
-      <SectionHead index="01" title="Projects" hue="violet" intro={<><Hl>Agents I've built</Hl>, and the systems that keep them honest.</>} />
+      <SectionHead index="02" title="Projects" hue="violet" intro={<><Hl>Agents I've built</Hl>, and the systems that keep them honest.</>} />
       <p className="-mt-6 mb-10 max-w-2xl text-fg-2">Each card is the gist. Open one for the full case study: the problem, the architecture, the guardrails, screenshots of the running product, and an honest note on where it stands.</p>
       <div className="grid gap-5 lg:grid-cols-2">
         {PROJECTS.slice(0, MAIN).map((p, i) => <Card key={p.slug} p={p} featured={i < 2} />)}
