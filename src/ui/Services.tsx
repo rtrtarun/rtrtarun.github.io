@@ -1,4 +1,4 @@
-import { Hl, SectionHead, tone } from './kit'
+import { ButtonLink, Hl, SectionHead, tone } from './kit'
 
 const PLANS = [
   {
@@ -33,7 +33,7 @@ const WHY = [
 export default function Services() {
   return (
     <section id="services" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
-      <SectionHead index="05" title="Services" hue="amber" intro={<>AI assistants for small businesses, <Hl>built to be trusted</Hl>.</>} />
+      <SectionHead index="02" title="Services" hue="amber" intro={<>AI assistants for small businesses, <Hl>built to be trusted</Hl>.</>} />
       <p className="max-w-3xl text-lg leading-relaxed text-fg-2">
         I build AI assistants that answer your customers' and team's questions from your own documents, or take a repetitive task off your plate,
         like sorting support tickets or drafting replies. Then I run them for you every month, so they stay accurate.
@@ -63,10 +63,13 @@ export default function Services() {
         ))}
       </div>
 
-      <p className="mt-8 text-fg-2">
-        Every plan starts with a 2-week pilot at a fixed price.{' '}
-        <a href="#contact" className="font-medium text-accent hover:underline">Write to me below</a> and choose "Project or freelance work".
-      </p>
+      <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-line bg-card p-6 md:flex-row md:items-center">
+        <p className="max-w-2xl text-fg-2">
+          <strong className="font-semibold text-fg">Every plan starts with a 2-week pilot at a fixed price.</strong>{' '}
+          Write to me below and choose "Project or freelance work".
+        </p>
+        <ButtonLink href="#contact" primary newTab={false}>Start with a pilot →</ButtonLink>
+      </div>
     </section>
   )
 }

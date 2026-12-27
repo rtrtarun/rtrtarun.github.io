@@ -13,7 +13,7 @@ export default function Education() {
 
   return (
     <section id="education" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
-      <SectionHead index="03" title="Education" hue="sky" intro={<><Hl>IIT</Hl> foundations, and current credentials in <Hl>agentic AI</Hl>.</>} />
+      <SectionHead index="05" title="Education" hue="sky" intro={<><Hl>IIT</Hl> foundations, and current credentials in <Hl>agentic AI</Hl>.</>} />
 
       {P.education.map((e) => (
         <article key={e.school} className="card edge tint relative overflow-hidden p-6 md:p-10" style={tone('var(--sky)', 'linear-gradient(90deg, var(--accent), var(--sky), var(--violet))')}>

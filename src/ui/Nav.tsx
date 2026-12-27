@@ -4,11 +4,11 @@ import { asset } from '../lib/asset'
 import { useActiveSection, useTheme } from '../lib/theme'
 
 export const NAV = [
-  { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
-  { id: 'education', label: 'Education' },
-  { id: 'skills', label: 'Skills' },
   { id: 'services', label: 'Services' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'education', label: 'Education' },
   { id: 'contact', label: 'Contact' },
 ]
 
@@ -26,7 +26,7 @@ export default function Nav() {
         <nav className="hidden items-center gap-1 md:flex">
           {NAV.map((n) => (
             <a key={n.id} href={`#${n.id}`}
-              className={`rounded-md px-3 py-1.5 text-sm transition ${active === n.id ? 'bg-card-2 text-fg' : 'text-muted hover:text-fg'}`}>
+              className={`rounded-full px-3 py-1.5 text-sm transition ${active === n.id ? 'bg-card-2 text-fg' : 'text-muted hover:text-fg'}`}>
               {n.label}
             </a>
           ))}
@@ -37,8 +37,12 @@ export default function Nav() {
             {theme === 'dark' ? '☀' : '☾'}
           </button>
           <a href={asset(P.resumeUrl)} target="_blank" rel="noopener"
-            className="hidden rounded-lg bg-fg px-3.5 py-2 text-sm font-medium text-bg transition hover:opacity-90 sm:inline-flex">
+            className="hidden rounded-lg border border-line px-3.5 py-2 text-sm text-fg-2 transition hover:border-line-2 hover:text-fg lg:inline-flex">
             Resume ↗
+          </a>
+          <a href="#contact"
+            className="hidden rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-ink transition hover:brightness-110 sm:inline-flex">
+            Work with me
           </a>
           <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Menu"
             className="grid h-9 w-9 place-items-center rounded-lg border border-line text-fg-2 md:hidden">☰</button>
@@ -49,7 +53,8 @@ export default function Nav() {
           {NAV.map((n) => (
             <a key={n.id} href={`#${n.id}`} onClick={() => setOpen(false)} className="block rounded-md px-2 py-2 text-fg-2 hover:bg-card-2">{n.label}</a>
           ))}
-          <a href={asset(P.resumeUrl)} target="_blank" rel="noopener" className="block rounded-md px-2 py-2 text-accent">Resume ↗</a>
+          <a href={asset(P.resumeUrl)} target="_blank" rel="noopener" className="block rounded-md px-2 py-2 text-fg-2 hover:bg-card-2">Resume ↗</a>
+          <a href="#contact" onClick={() => setOpen(false)} className="mt-2 block rounded-lg bg-accent px-3 py-2.5 text-center font-medium text-accent-ink">Work with me</a>
         </nav>
       )}
     </header>
