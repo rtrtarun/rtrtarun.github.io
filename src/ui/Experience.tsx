@@ -42,7 +42,7 @@ function WorkDetail({ item, role, color }: { item: Item; role: Role; color: stri
               </span>
             ))}
           </div>
-          {arch.note && <p className="mt-2 text-sm italic text-muted">{arch.note}</p>}
+          {arch.note && <p className="mt-2 text-sm text-muted">{arch.note}</p>}
         </section>
       )}
 
@@ -128,17 +128,17 @@ export default function Experience() {
       </div>
 
       <ol className="relative mt-8 pl-6 md:pl-8">
-        <span aria-hidden className="absolute bottom-0 left-0 top-2 w-px" style={{ background: 'linear-gradient(var(--accent), var(--sky), var(--violet))' }} />
+        <span aria-hidden className="absolute bottom-0 left-0 top-2 w-px" style={{ background: 'var(--line-2)' }} />
         {P.experience.map((role, ri) => {
           const color = ROLE_HUES[ri % ROLE_HUES.length]
           const items = role.items.filter((it) => !tag || it.tags.includes(tag))
           if (!items.length) return null
           return (
             <li key={role.title + role.period} className="relative mb-10 last:mb-0">
-              <span className="absolute -left-[30px] top-1.5 h-3.5 w-3.5 rounded-full border-[3px] border-bg md:-left-[38px]" style={{ background: color, boxShadow: `0 0 0 4px color-mix(in srgb, ${color} 25%, transparent)` }} />
+              <span className="absolute -left-[30px] top-1.5 h-3.5 w-3.5 rounded-full border-[3px] border-bg md:-left-[38px]" style={{ background: color }} />
               <p className="font-mono text-xs font-medium" style={{ color }}>{role.period}</p>
               <h4 className="mt-1 text-2xl font-semibold text-fg">{role.title} <span className="font-normal text-muted">· {role.org}</span></h4>
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-violet">{[role.client, role.team].filter(Boolean).join(' · ')}</p>
+              <p className="mt-1 font-mono text-[11px] text-violet">{[role.client, role.team].filter(Boolean).join(' · ')}</p>
               <p className="mt-2 max-w-3xl text-sm text-fg-2">{role.summary}</p>
               <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((it) => (

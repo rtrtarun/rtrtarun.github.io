@@ -3,7 +3,7 @@ import { PORTFOLIO as P } from '../content'
 import { Hl, Modal, Rich, SectionHead, SubHead, tone, ToneTag } from './kit'
 
 const ORG_HUE: Record<string, string> = { Anthropic: 'var(--amber)', 'Google Cloud': 'var(--sky)', Accenture: 'var(--violet)' }
-const hueOf = (org: string) => ORG_HUE[org] ?? 'var(--accent)'
+const hueOf = (org: string) => ORG_HUE[org] ?? 'var(--fg-2)'
 
 type Cert = (typeof P.certifications)[number]
 
@@ -51,7 +51,7 @@ export default function Education() {
         {P.certifications.map((c) => (
           <li key={c.title}>
             <button onClick={() => setCert(c)} className="card card-hover edge tint flex h-full w-full flex-col p-4 text-left" style={tone(hueOf(c.org))}>
-              <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: hueOf(c.org) }}>{c.org}</span>
+              <span className="font-mono text-[11px]" style={{ color: hueOf(c.org) }}>{c.org}</span>
               <span className="mt-1.5 text-sm font-semibold leading-snug text-fg">{c.title}</span>
               <span className="mt-auto pt-3 font-mono text-[11px] text-muted">{c.period}</span>
             </button>
@@ -67,7 +67,7 @@ export default function Education() {
             {([[cert.org, 'Issuer', hueOf(cert.org)], [cert.period, 'Issued', 'var(--sky)'], [String(cert.skills.length), 'Skills', 'var(--violet)']] as const).map(([v, l, c]) => (
               <div key={l} className="card tint p-3" style={tone(c)}>
                 <dt className="text-base font-semibold leading-tight md:text-lg" style={{ color: c }}>{v}</dt>
-                <dd className="mt-1 text-[11px] uppercase tracking-wider text-muted">{l}</dd>
+                <dd className="mt-1 text-[11px] text-muted">{l}</dd>
               </div>
             ))}
           </dl>

@@ -32,7 +32,7 @@ export default function Skills() {
                   const has = s in INFO
                   return has ? (
                     <button key={s} onClick={() => setSel({ name: s, hue, group: group === 'AI' ? 'AI & agents' : group })}
-                      className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[13px] font-medium transition hover:-translate-y-0.5"
+                      className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[13px] font-medium transition"
                       style={{ color: hue, borderColor: `color-mix(in srgb, ${hue} 45%, transparent)`, background: `color-mix(in srgb, ${hue} 10%, transparent)` }}>
                       <i className="h-1.5 w-1.5 rounded-full" style={{ background: hue }} />{s}
                     </button>

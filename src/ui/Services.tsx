@@ -51,7 +51,7 @@ export default function Services() {
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {PLANS.map((p) => (
           <article key={p.name} className="card edge tint flex flex-col p-6" style={tone(p.color)}>
-            <p className="font-mono text-[11px] uppercase tracking-wider" style={{ color: p.color }}>{p.name}</p>
+            <p className="font-mono text-[11px]" style={{ color: p.color }}>{p.name}</p>
             <h3 className="mt-1.5 text-2xl font-semibold tracking-tight text-fg">{p.title}</h3>
             <p className="mt-1 text-sm text-muted">{p.price}</p>
             <ul className="mt-5 space-y-2 text-sm text-fg-2">

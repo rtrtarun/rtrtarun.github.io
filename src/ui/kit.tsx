@@ -11,10 +11,10 @@ export function ButtonLink({ href, children, primary, newTab = true, label }: { 
       href={href}
       aria-label={label}
       {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}
-      className={`inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium transition ${
+      className={`inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium transition-colors active:translate-y-px ${
         primary
-          ? 'bg-accent text-accent-ink shadow-[0_10px_30px_-12px_var(--accent)] hover:-translate-y-px hover:brightness-110'
-          : 'border border-line-2 bg-card/60 text-fg hover:border-fg/40 hover:bg-card-2'
+          ? 'bg-accent text-accent-ink hover:brightness-110'
+          : 'border border-line-2 bg-card text-fg hover:bg-card-2'
       }`}
     >
       {children}
@@ -22,72 +22,62 @@ export function ButtonLink({ href, children, primary, newTab = true, label }: { 
   )
 }
 
-/** Each section has its own colour, used on its label and accents. */
+/** Kept for existing callers. The extra hues resolve to neutral text in index.css, so lime is the only accent. */
 export type Hue = 'accent' | 'violet' | 'sky' | 'amber' | 'pink' | 'teal'
 export const HUE: Record<Hue, string> = {
   accent: 'var(--accent)', violet: 'var(--violet)', sky: 'var(--sky)', amber: 'var(--amber)', pink: 'var(--pink)', teal: 'var(--teal)',
 }
 
-/** Style for a card in one colour: top edge, soft wash and hover glow (use with className "edge tint"). */
-export const tone = (color: string, edge = color) => ({ ['--tint' as string]: color, ['--edge' as string]: edge }) as React.CSSProperties
+/** Cards used to carry a colour wash and edge. They are plain now; this stays so callers don't change. */
+export const tone = (_color: string, _edge?: string) => ({}) as React.CSSProperties
 
-/** A tag tinted in a given colour. */
-export const ToneTag = ({ children, color }: { children: React.ReactNode; color: string }) => (
-  <span className="inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px]"
-    style={{ color, borderColor: `color-mix(in srgb, ${color} 35%, transparent)`, background: `color-mix(in srgb, ${color} 9%, transparent)` }}>
-    {children}
-  </span>
-)
+/** A tag. The colour argument is ignored: tags are neutral. */
+export const ToneTag = ({ children }: { children: React.ReactNode; color?: string }) => <Tag>{children}</Tag>
 
-/** The phrase that matters in a heading, in gradient. */
-export const Hl = ({ children }: { children: React.ReactNode }) => <span className="grad">{children}</span>
+/** The phrase that matters in a heading. Plain text now, no gradient. */
+export const Hl = ({ children }: { children: React.ReactNode }) => <>{children}</>
 
-export function SectionHead({ index, title, intro, hue = 'accent' }: { index: string; title: string; intro?: React.ReactNode; hue?: Hue }) {
-  const c = HUE[hue]
+export function SectionHead({ title, intro }: { index?: string; title: string; intro?: React.ReactNode; hue?: Hue }) {
   return (
     <div className="mb-10 max-w-3xl">
-      <p className="eyebrow flex items-center gap-2.5">
-        <span className="rounded-md px-1.5 py-0.5 font-semibold text-accent-ink" style={{ background: c }}>{index}</span>
-        <span style={{ color: c }}>{title}</span>
-        <span className="h-px w-16" style={{ background: `linear-gradient(90deg, ${c}, transparent)` }} />
-      </p>
-      {intro && <h2 className="mt-4 text-3xl font-semibold tracking-tight text-fg md:text-5xl md:leading-[1.1]">{intro}</h2>}
+      <p className="text-sm font-medium text-accent">{title}</p>
+      {intro && <h2 className="mt-3 text-3xl font-semibold tracking-tight text-fg md:text-5xl md:leading-[1.1]">{intro}</h2>}
     </div>
   )
 }
 
-/** "Lead: rest of the point" with the lead in colour and bold; numbers in the rest are highlighted too. */
-export function Lead({ text, color = 'var(--accent)', terms }: { text: string; color?: string; terms?: string[] }) {
+/** "Lead: rest of the point" with the lead in bold; numbers in the rest are bold too. */
+export function Lead({ text, color = 'var(--fg)', terms }: { text: string; color?: string; terms?: string[] }) {
   const i = text.indexOf(': ')
   if (i < 0 || i > 70) return <Rich text={text} color={color} terms={terms} />
-  return <><strong className="font-semibold" style={{ color }}>{text.slice(0, i)}</strong><Rich text={text.slice(i)} color={color} terms={terms} /></>
+  return <><strong className="font-medium text-fg">{text.slice(0, i)}</strong><Rich text={text.slice(i)} color={color} terms={terms} /></>
 }
 
 // Figures worth seeing at a glance: "1.8 million", "20 hours", "100%", "24 endpoints", "8+ tools".
 const FIGURE = String.raw`\b\d[\d.,]*(?:\+|%)?(?:\s?(?:%|x|million|billion|hours?|minutes?|seconds?|days?|weeks?|months?|years?|endpoints?|tools?|features?|tests?|conflicts?|domains?|milestones?|services?|records?|teams?|states?|threads?|seats?|cases?|times))|\b\d[\d.,]*%`
 
-/** Text with key figures and any given terms in bold colour. */
-export function Rich({ text, color = 'var(--accent)', terms = [] }: { text: string; color?: string; terms?: string[] }) {
+/** Text with key figures and any given terms in bold primary text. */
+export function Rich({ text, color = 'var(--fg)', terms = [] }: { text: string; color?: string; terms?: string[] }) {
   const esc = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   const re = new RegExp(`(${[...esc, FIGURE].join('|')})`, 'g')
-  return <>{text.split(re).map((part, i) => (i % 2 === 1 && part ? <strong key={i} className="font-semibold" style={{ color }}>{part}</strong> : part))}</>
+  // Callers may pass a section colour; emphasis stays in primary text so nothing competes with the accent.
+  void color
+  return <>{text.split(re).map((part, i) => (i % 2 === 1 && part ? <strong key={i} className="font-medium text-fg tabular">{part}</strong> : part))}</>
 }
 
-/** A sub-heading inside a page or popup: a colour bar and the title. */
-export const SubHead = ({ children, color = 'var(--accent)', small }: { children: React.ReactNode; color?: string; small?: boolean }) => (
-  <h4 className={`flex items-center gap-2.5 font-semibold tracking-tight text-fg ${small ? 'text-[15px]' : 'text-lg'}`}>
-    <i className={`flex-none rounded-full ${small ? 'h-4 w-1' : 'h-5 w-1.5'}`} style={{ background: color }} />{children}
-  </h4>
+/** A sub-heading inside a page or popup. */
+export const SubHead = ({ children, small }: { children: React.ReactNode; color?: string; small?: boolean }) => (
+  <h4 className={`font-semibold tracking-tight text-fg ${small ? 'text-[15px]' : 'text-lg'}`}>{children}</h4>
 )
 
 /** Colour the given key terms wherever they appear in a sentence. */
-export function Emph({ text, terms, color = 'var(--fg)' }: { text: string; terms: string[]; color?: string }) {
+export function Emph({ text, terms }: { text: string; terms: string[]; color?: string }) {
   if (!terms.length) return <>{text}</>
   const re = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g')
-  return <>{text.split(re).map((part, i) => (terms.includes(part) ? <strong key={i} className="font-semibold" style={{ color }}>{part}</strong> : part))}</>
+  return <>{text.split(re).map((part, i) => (terms.includes(part) ? <strong key={i} className="font-medium text-fg">{part}</strong> : part))}</>
 }
 
-export function Modal({ onClose, children, wide, color }: { onClose: () => void; children: React.ReactNode; wide?: boolean; color?: string }) {
+export function Modal({ onClose, children, wide }: { onClose: () => void; children: React.ReactNode; wide?: boolean; color?: string }) {
   useScrollLock()
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -96,8 +86,8 @@ export function Modal({ onClose, children, wide, color }: { onClose: () => void;
   }, [onClose])
   return (
     <div className="fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true">
-      <div className={`card edge ${color ? 'tint' : ''} sheet rise relative max-h-[88vh] w-full overflow-y-auto p-6 md:p-8 ${wide ? 'max-w-5xl' : 'max-w-2xl'}`} style={color ? tone(color, `linear-gradient(90deg, ${color}, color-mix(in srgb, ${color} 30%, transparent))`) : { ['--edge' as string]: 'linear-gradient(90deg, var(--accent), var(--sky), var(--violet))' }} onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 rounded-md px-2 py-1 font-mono text-xs text-muted hover:bg-card-2 hover:text-fg">ESC ✕</button>
+      <div className={`card sheet rise relative max-h-[88vh] w-full overflow-y-auto p-6 md:p-8 ${wide ? 'max-w-5xl' : 'max-w-2xl'}`} onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} aria-label="Close" className="absolute right-4 top-4 rounded-md px-2 py-1 text-xs text-muted hover:bg-card-2 hover:text-fg">Esc ✕</button>
         {children}
       </div>
     </div>

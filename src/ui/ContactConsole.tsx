@@ -4,7 +4,7 @@ import { asset } from '../lib/asset'
 import { BadgeIcon, DocumentIcon, GitHubIcon, Hl, LinkedInIcon, SectionHead, tone } from './kit'
 
 const field = 'w-full rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted/60 focus:border-accent'
-const label = 'mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-muted'
+const label = 'mb-1.5 block font-mono text-[11px] text-muted'
 
 /**
  * Contact form: honeypot field, posts to the Google Apps Script web app in contact.formUrl,
