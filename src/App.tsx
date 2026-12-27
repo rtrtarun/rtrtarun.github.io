@@ -4,6 +4,7 @@ import Projects from './ui/Projects'
 import Experience from './ui/Experience'
 import Education from './ui/Education'
 import Skills from './ui/Skills'
+import Services from './ui/Services'
 import Contact from './ui/ContactConsole'
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
         <Projects />
         <Education />
         <Skills />
+        <Services />
         <Contact />
       </main>
     </>
