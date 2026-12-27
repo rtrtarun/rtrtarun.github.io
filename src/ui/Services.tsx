@@ -64,7 +64,7 @@ export default function Services() {
       </div>
 
       <p className="mt-8 text-fg-2">
-        Every plan starts with a 2-week pilot at a fixed price.{' '}
+        <a href="./support-demo/" className="font-medium text-accent hover:underline">Try the live demo assistant</a>. Every plan starts with a 2-week pilot at a fixed price.{' '}
         <a href="#contact" className="font-medium text-accent hover:underline">Write to me below</a> and choose "Project or freelance work".
       </p>
     </section>
