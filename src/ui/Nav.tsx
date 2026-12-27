@@ -8,6 +8,7 @@ export const NAV = [
   { id: 'projects', label: 'Projects' },
   { id: 'education', label: 'Education' },
   { id: 'skills', label: 'Skills' },
+  { id: 'services', label: 'Services' },
   { id: 'contact', label: 'Contact' },
 ]
 

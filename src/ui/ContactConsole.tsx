@@ -51,7 +51,7 @@ export default function Contact() {
 
   return (
     <section id="contact" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
-      <SectionHead index="05" title="Contact" hue="pink" intro={<>Building agents that need to be <Hl>trusted</Hl>? Let's talk.</>} />
+      <SectionHead index="06" title="Contact" hue="pink" intro={<>Building agents that need to be <Hl>trusted</Hl>? Let's talk.</>} />
       <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
         <div className="card edge tint flex flex-col p-6" style={tone('var(--pink)')}>
           <p className="text-fg-2">Hiring, a project, or just want to compare notes on agents, evals and MCP. My inbox is open.</p>
