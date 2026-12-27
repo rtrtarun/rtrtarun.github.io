@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Support assistant demo | Rongali Tarun</title>
+    <meta name="description" content="A live demo of a tested, traceable support assistant with human approval for risky requests, built by Rongali Tarun." />
+    <meta name="theme-color" content="#07080a" />
+    <script>
+      try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="back" href="../">← rtrtarun.github.io</a>
+      <button class="ghost" id="theme" type="button" aria-label="Switch light or dark theme">◐</button>
+    </header>
+
+    <main class="wrap">
+      <section class="intro">
+        <p class="kicker">Live demo</p>
+        <h1>A support assistant you can <span class="hl">check</span>, not just trust</h1>
+        <p class="lead">
+          This assistant answers customers of <strong>Billpatra</strong>, a made-up invoicing app for small shops, using only its 14 help articles.
+          Ask it something, then open <strong>Trace</strong>, <strong>Tests</strong> and <strong>Approvals</strong> on the right. Those three are what a client gets with every assistant I run.
+        </p>
+        <p class="note">
+          The demo runs entirely in your browser on sample data, so nothing you type leaves this page. A client's version uses an AI model on the client's own documents,
+          with the same tests, traces and approvals.
+        </p>
+      </section>
+
+      <div class="grid">
+        <section class="panel chat" aria-label="Chat with the Billpatra assistant">
+          <div class="panel-head">
+            <span class="dot"></span><strong>Billpatra help</strong><span class="muted">answers from 14 help articles</span>
+          </div>
+          <div id="log" class="log" role="log" aria-live="polite"></div>
+          <div class="chips" id="chips"></div>
+          <form id="ask" class="ask" autocomplete="off">
+            <label class="sr" for="q">Your question</label>
+            <input id="q" name="q" maxlength="300" placeholder="Ask about invoices, UPI, plans, refunds…" />
+            <button class="btn" type="submit">Send</button>
+          </form>
+        </section>
+
+        <section class="panel side" aria-label="What happened behind the answer">
+          <div class="tabs" role="tablist">
+            <button role="tab" class="tab on" data-tab="trace" aria-selected="true">Trace</button>
+            <button role="tab" class="tab" data-tab="tests" aria-selected="false">Tests</button>
+            <button role="tab" class="tab" data-tab="approvals" aria-selected="false">Approvals <span id="pending" class="count" hidden>0</span></button>
+          </div>
+
+          <div class="tabpane" id="pane-trace">
+            <p class="muted small">Every step behind the last reply, so you can see why it said what it said.</p>
+            <div id="trace"><p class="empty">Ask a question to see its trace.</p></div>
+          </div>
+
+          <div class="tabpane" id="pane-tests" hidden>
+            <p class="muted small">The checks that run before any change goes live: right article, right hand-over, and risky requests never done without a person.</p>
+            <button class="btn" id="run" type="button">Run all tests</button>
+            <div id="tests"></div>
+          </div>
+
+          <div class="tabpane" id="pane-approvals" hidden>
+            <p class="muted small">Refunds, cancellations and deletions wait here. You're playing the Billpatra team: nothing happens until you approve.</p>
+            <div id="queue"><p class="empty">No requests yet. Try "I want a refund for this month".</p></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="cta">
+        <div>
+          <h2>Want this on your own help docs?</h2>
+          <p class="muted">I set it up in a 2-week pilot at a fixed price, then run, test and improve it every month.</p>
+        </div>
+        <div class="cta-links">
+          <a class="btn" href="../#services">See plans</a>
+          <a class="btn ghost" href="../#contact">Write to Tarun</a>
+        </div>
+      </section>
+    </main>
+
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

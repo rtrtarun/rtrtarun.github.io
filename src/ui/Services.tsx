@@ -68,7 +68,10 @@ export default function Services() {
           <strong className="font-semibold text-fg">Every plan starts with a 2-week pilot at a fixed price.</strong>{' '}
           Write to me below and choose "Project or freelance work".
         </p>
-        <ButtonLink href="#contact" primary newTab={false}>Start with a pilot →</ButtonLink>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="./support-demo/" newTab={false}>Try the live demo assistant</ButtonLink>
+          <ButtonLink href="#contact" primary newTab={false}>Start with a pilot →</ButtonLink>
+        </div>
       </div>
     </section>
   )
