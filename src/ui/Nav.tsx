@@ -26,7 +26,7 @@ export default function Nav() {
         <nav className="hidden items-center gap-1 md:flex">
           {NAV.map((n) => (
             <a key={n.id} href={`#${n.id}`}
-              className={`rounded-full px-3 py-1.5 text-sm transition ${active === n.id ? 'bg-card-2 text-fg' : 'text-muted hover:text-fg'}`}>
+              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${active === n.id ? 'bg-card-2 text-fg' : 'text-muted hover:text-fg'}`}>
               {n.label}
             </a>
           ))}

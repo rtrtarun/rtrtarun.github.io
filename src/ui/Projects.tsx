@@ -9,6 +9,8 @@ const openAll = () => { window.location.hash = '#/projects' }
 
 /** How many projects are shown on the page; the rest are in the all-projects popup. */
 const MAIN = 4
+/** Projects no longer carry their own colours; everything that used one is neutral. */
+const INK = 'var(--fg-2)'
 function close() {
   history.pushState(null, '', window.location.pathname + window.location.search)
   window.dispatchEvent(new HashChangeEvent('hashchange'))
@@ -29,17 +31,17 @@ function Terminal({ lines, compact }: { lines: Exchange[]; compact?: boolean }) 
   )
 }
 
-function Flow({ lanes, compact, color = 'var(--accent)' }: { lanes: Lane[]; compact?: boolean; color?: string }) {
+function Flow({ lanes, compact }: { lanes: Lane[]; compact?: boolean; color?: string }) {
   return (
     <div className={compact ? 'space-y-3.5' : 'space-y-3'}>
       {lanes.map((lane, i) => (
         <div key={lane.name} className={`grid items-center gap-3 ${compact ? 'grid-cols-[96px_1fr]' : 'md:grid-cols-[170px_1fr]'}`}>
-          <p className={`font-mono text-muted ${compact ? 'truncate text-[11px]' : 'text-[11px]'}`}><span style={{ color }}>{String(i + 1).padStart(2, '0')}</span> {lane.name}</p>
+          <p className={`font-mono text-muted ${compact ? 'truncate text-[11px]' : 'text-[11px]'}`}><span className="tabular text-fg-2">{i + 1}</span> {lane.name}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {lane.nodes.map((n, j) => (
               <span key={n} className="flex items-center gap-1.5">
-                {j > 0 && <span style={{ color }}>→</span>}
-                <span style={{ borderColor: `color-mix(in srgb, ${color} 30%, var(--line-2))` }} className={`rounded-md border bg-card-2 text-fg-2 ${compact ? 'px-2 py-1 text-[11.5px]' : 'px-2.5 py-1 text-xs'}`}>{n}</span>
+                {j > 0 && <span className="text-muted">→</span>}
+                <span className={`rounded-md border border-line-2 bg-card-2 text-fg-2 ${compact ? 'px-2 py-1 text-[11.5px]' : 'px-2.5 py-1 text-xs'}`}>{n}</span>
               </span>
             ))}
           </div>
@@ -59,17 +61,17 @@ function Cover({ p, fill }: { p: Project; fill?: boolean }) {
     return (
       <div className={`${box} bg-card-2`}>
         <img src={asset(p.cover)} alt={`${p.title} screenshot`} loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-left-top transition duration-500 group-hover:scale-[1.03]" />
+          className="absolute inset-0 h-full w-full object-cover object-left-top transition duration-500" />
       </div>
     )
   }
   return (
     <div className={`${box} ${p.terminal ? 'bg-[#0a0c10]' : 'bg-card-2'}`}>
-      <p className={`absolute left-4 top-3 font-mono text-[10px] uppercase tracking-wider ${p.terminal ? 'text-[#8b949e]' : 'text-muted'}`}>
+      <p className={`absolute left-4 top-3 font-mono text-[10px] ${p.terminal ? 'text-[#8b949e]' : 'text-muted'}`}>
         {p.terminal ? 'api · real responses' : 'architecture'}
       </p>
       <div className="absolute inset-0 flex items-center px-4 pt-6">
-        <div className="w-full">{p.terminal ? <Terminal lines={p.terminal} compact /> : <Flow lanes={p.flow} compact color={p.accent} />}</div>
+        <div className="w-full">{p.terminal ? <Terminal lines={p.terminal} compact /> : <Flow lanes={p.flow} compact color={INK} />}</div>
       </div>
     </div>
   )
@@ -77,7 +79,7 @@ function Cover({ p, fill }: { p: Project; fill?: boolean }) {
 
 const Status = ({ p }: { p: Project }) => (
   <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 font-mono text-[11px] text-fg-2">
-    <i className="h-1.5 w-1.5 rounded-full" style={{ background: p.accent }} />{p.status}
+    <i className="h-1.5 w-1.5 rounded-full" style={{ background: INK }} />{p.status}
   </span>
 )
 
@@ -89,26 +91,26 @@ function Card({ p, featured }: { p: Project; featured?: boolean }) {
       onClick={() => open(p.slug)}
       onKeyDown={(e) => { if (e.key === 'Enter') open(p.slug) }}
       tabIndex={0} role="link" aria-label={`Open the ${p.title} case study`}
-      style={tone(p.accent)}
+      style={tone(INK)}
       className={`card card-hover edge tint group flex cursor-pointer flex-col overflow-hidden outline-none focus-visible:border-accent ${featured ? 'lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]' : ''}`}
     >
       <div className={featured ? 'lg:order-2' : ''}><Cover p={p} fill={featured} /></div>
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="font-mono text-[11px] uppercase tracking-wider" style={{ color: p.accent }}>{p.kind}</p>
+          <p className="font-mono text-[11px]" style={{ color: INK }}>{p.kind}</p>
         </div>
-        <h3 className={`mt-2 font-semibold tracking-tight text-fg ${featured ? 'text-3xl' : 'text-2xl'}`}>{p.title}<span style={{ color: p.accent }}>.</span></h3>
-        {p.tagline && <p className="mt-1 text-sm font-medium italic" style={{ color: p.accent }}>{p.tagline}</p>}
+        <h3 className={`mt-2 font-semibold tracking-tight text-fg ${featured ? 'text-3xl' : 'text-2xl'}`}>{p.title}</h3>
+        {p.tagline && <p className="mt-1 text-sm font-medium" style={{ color: INK }}>{p.tagline}</p>}
         <div className="mt-2"><Status p={p} /></div>
-        <p className="mt-4 text-[15px] leading-relaxed text-fg-2"><Emph text={p.gist} terms={p.highlight} color={p.accent} /></p>
+        <p className="mt-4 text-[15px] leading-relaxed text-fg-2"><Emph text={p.gist} terms={p.highlight} color={INK} /></p>
         <dl className="mt-5 grid grid-cols-3 gap-2">
           {p.metrics.slice(0, 3).map(([v, l]) => (
-            <div key={l} className="rounded-lg border p-2.5" style={{ borderColor: `color-mix(in srgb, ${p.accent} 25%, transparent)`, background: `color-mix(in srgb, ${p.accent} 6%, transparent)` }}><dt className="text-xl font-semibold" style={{ color: p.accent }}>{v}</dt><dd className="text-xs leading-snug text-muted">{l}</dd></div>
+            <div key={l} className="rounded-lg border border-line bg-card-2 p-2.5"><dt className="tabular text-xl font-semibold text-fg">{v}</dt><dd className="text-xs leading-snug text-muted">{l}</dd></div>
           ))}
         </dl>
-        <div className="mt-5 flex flex-wrap gap-1.5">{p.stack.slice(0, featured ? 7 : 5).map((s) => <ToneTag key={s} color={p.accent}>{s}</ToneTag>)}</div>
+        <div className="mt-5 flex flex-wrap gap-1.5">{p.stack.slice(0, featured ? 7 : 5).map((s) => <ToneTag key={s} color={INK}>{s}</ToneTag>)}</div>
         <div className="mt-auto flex items-center justify-between gap-3 pt-6">
-          <span className="text-sm font-semibold transition group-hover:translate-x-0.5" style={{ color: p.accent }}>Read the case study →</span>
+          <span className="text-sm font-medium text-accent">Read the case study →</span>
           <span className="flex items-center gap-3 text-sm" onClick={(e) => e.stopPropagation()}>
             {p.demo && <a href={p.demo} target="_blank" rel="noopener" className="text-muted hover:text-fg">Live demo ↗</a>}
             <a href={p.github} target="_blank" rel="noopener" aria-label={`${p.title} on GitHub`} className="flex items-center gap-1.5 text-muted hover:text-fg"><GitHubIcon /> Code</a>
@@ -134,30 +136,28 @@ function Lightbox({ p, start, onClose }: { p: Project; start: number; onClose: (
   }, [n])
   const s = p.shots[i]
   return (
-    <Modal wide color={p.accent} onClose={onClose}>
-      <p className="eyebrow pr-16" style={{ color: p.accent }}>{p.title} <span className="text-muted">·</span> screenshot <span className="font-semibold">{i + 1}</span><span className="text-muted"> / {n}</span></p>
-      <img src={asset(s.src)} alt={s.caption} className="mt-4 w-full rounded-lg border" style={{ borderColor: `color-mix(in srgb, ${p.accent} 35%, var(--line))` }} />
+    <Modal wide color={INK} onClose={onClose}>
+      <p className="eyebrow pr-16" style={{ color: INK }}>{p.title} <span className="text-muted">·</span> screenshot <span className="font-semibold">{i + 1}</span><span className="text-muted"> / {n}</span></p>
+      <img src={asset(s.src)} alt={s.caption} className="mt-4 w-full rounded-lg border" style={{ borderColor: `color-mix(in srgb, ${INK} 35%, var(--line))` }} />
       <div className="mt-4 flex items-start justify-between gap-4">
-        <p className="text-sm leading-relaxed text-fg-2"><Lead text={s.caption} terms={p.highlight} color={p.accent} /></p>
+        <p className="text-sm leading-relaxed text-fg-2"><Lead text={s.caption} terms={p.highlight} color={INK} /></p>
         <div className="flex flex-none gap-2">
           {([['←', -1, 'Previous screenshot'], ['→', 1, 'Next screenshot']] as const).map(([g, d, l]) => (
             <button key={g} onClick={() => setI((i + d + n) % n)} aria-label={l}
               className="rounded-md border px-3 py-1.5 text-sm font-semibold transition hover:brightness-125"
-              style={{ color: p.accent, borderColor: `color-mix(in srgb, ${p.accent} 45%, transparent)`, background: `color-mix(in srgb, ${p.accent} 12%, transparent)` }}>{g}</button>
+              style={{ color: INK, borderColor: `color-mix(in srgb, ${INK} 45%, transparent)`, background: `color-mix(in srgb, ${INK} 12%, transparent)` }}>{g}</button>
           ))}
         </div>
       </div>
       <div className="mt-4 flex gap-1.5">
-        {p.shots.map((_, j) => <button key={j} onClick={() => setI(j)} aria-label={`Screenshot ${j + 1}`} className="h-1.5 flex-1 rounded-full transition" style={{ background: j === i ? p.accent : `color-mix(in srgb, ${p.accent} 20%, transparent)` }} />)}
+        {p.shots.map((_, j) => <button key={j} onClick={() => setI(j)} aria-label={`Screenshot ${j + 1}`} className="h-1.5 flex-1 rounded-full transition" style={{ background: j === i ? INK : `color-mix(in srgb, ${INK} 20%, transparent)` }} />)}
       </div>
     </Modal>
   )
 }
 
-const H = ({ children, color }: { children: React.ReactNode; color: string }) => (
-  <h3 className="mb-5 flex items-center gap-3 text-2xl font-semibold tracking-tight text-fg">
-    <i className="h-6 w-1.5 rounded-full" style={{ background: color }} />{children}
-  </h3>
+const H = ({ children }: { children: React.ReactNode; color?: string }) => (
+  <h3 className="mb-5 text-2xl font-semibold tracking-tight text-fg">{children}</h3>
 )
 
 function CaseStudy({ p }: { p: Project }) {
@@ -193,11 +193,11 @@ function CaseStudy({ p }: { p: Project }) {
         </div>
 
         <article className="rise mx-auto max-w-5xl px-5 pb-24 pt-12 md:px-8">
-          <p className="font-mono text-xs uppercase tracking-wider" style={{ color: p.accent }}>{p.kind}</p>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight text-fg md:text-6xl">{p.title}<span style={{ color: p.accent }}>.</span></h2>
-          {p.tagline && <p className="mt-2 text-xl font-medium italic md:text-2xl" style={{ color: p.accent }}>{p.tagline}</p>}
+          <p className="font-mono text-xs" style={{ color: INK }}>{p.kind}</p>
+          <h2 className="mt-3 text-4xl font-semibold tracking-tight text-fg md:text-6xl">{p.title}</h2>
+          {p.tagline && <p className="mt-2 text-xl font-medium md:text-2xl" style={{ color: INK }}>{p.tagline}</p>}
           <div className="mt-4"><Status p={p} /></div>
-          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-fg-2"><Emph text={p.gist} terms={p.highlight} color={p.accent} /></p>
+          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-fg-2"><Emph text={p.gist} terms={p.highlight} color={INK} /></p>
           <div className="mt-8 flex flex-wrap gap-3">
             {p.demo && <ButtonLink href={p.demo} primary>Open the live demo ↗</ButtonLink>}
             <ButtonLink href={p.github} primary={!p.demo}><GitHubIcon /> View the code on GitHub</ButtonLink>
@@ -212,32 +212,32 @@ function CaseStudy({ p }: { p: Project }) {
             ) : p.terminal ? (
               <><Terminal lines={p.terminal} /><p className="border-t border-line px-5 py-3 text-sm text-muted">A real exchange with the API, from the project's README. The service has no UI by design.</p></>
             ) : (
-              <div className="p-6"><Flow lanes={p.flow} color={p.accent} /></div>
+              <div className="p-6"><Flow lanes={p.flow} color={INK} /></div>
             )}
           </div>
 
           <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-line bg-line md:grid-cols-4">
             {p.metrics.map(([v, l]) => (
-              <div key={l} className="p-5" style={{ background: `color-mix(in srgb, ${p.accent} 7%, var(--card))` }}><dt className="text-3xl font-semibold tracking-tight" style={{ color: p.accent }}>{v}</dt><dd className="mt-1 text-sm text-muted">{l}</dd></div>
+              <div key={l} className="bg-card p-5"><dt className="tabular text-3xl font-semibold tracking-tight text-fg">{v}</dt><dd className="mt-1 text-sm text-muted">{l}</dd></div>
             ))}
           </dl>
 
           <div className="mt-16 grid gap-10 md:grid-cols-2">
-            <section><H color={p.accent}>The problem</H><p className="leading-relaxed text-fg-2"><Emph text={p.problem} terms={p.highlight} color={p.accent} /></p></section>
-            <section><H color={p.accent}>What it does</H><p className="leading-relaxed text-fg-2"><Emph text={p.whatItDoes} terms={p.highlight} color={p.accent} /></p></section>
+            <section><H color={INK}>The problem</H><p className="leading-relaxed text-fg-2"><Emph text={p.problem} terms={p.highlight} color={INK} /></p></section>
+            <section><H color={INK}>What it does</H><p className="leading-relaxed text-fg-2"><Emph text={p.whatItDoes} terms={p.highlight} color={INK} /></p></section>
           </div>
 
           <section className="mt-16">
-            <H color={p.accent}>How it works</H>
-            <div className="card edge tint p-6" style={tone(p.accent)}><Flow lanes={p.flow} color={p.accent} /></div>
+            <H color={INK}>How it works</H>
+            <div className="card edge tint p-6" style={tone(INK)}><Flow lanes={p.flow} color={INK} /></div>
           </section>
 
           <section className="mt-16">
-            <H color={p.accent}>Key features</H>
+            <H color={INK}>Key features</H>
             <div className="grid gap-4 md:grid-cols-2">
               {p.features.map((f) => (
-                <div key={f.title} className="card edge tint p-5" style={tone(p.accent)}>
-                  <h4 className="font-semibold" style={{ color: p.accent }}>{f.title}</h4>
+                <div key={f.title} className="card edge tint p-5" style={tone(INK)}>
+                  <h4 className="font-semibold" style={{ color: INK }}>{f.title}</h4>
                   <p className="mt-2 text-sm leading-relaxed text-fg-2">{f.text}</p>
                 </div>
               ))}
@@ -246,11 +246,11 @@ function CaseStudy({ p }: { p: Project }) {
 
           {p.guardrails.length > 0 && (
             <section className="mt-16">
-              <H color={p.accent}>Guardrails</H>
+              <H color={INK}>Guardrails</H>
               <ul className="grid gap-3 md:grid-cols-2">
                 {p.guardrails.map((g) => (
-                  <li key={g} className="flex gap-3 rounded-lg border p-4 text-sm text-fg-2" style={{ borderColor: `color-mix(in srgb, ${p.accent} 30%, transparent)`, background: `color-mix(in srgb, ${p.accent} 7%, transparent)` }}>
-                    <span style={{ color: p.accent }}>◆</span>{g}
+                  <li key={g} className="flex gap-3 rounded-lg border p-4 text-sm text-fg-2" style={{ borderColor: `color-mix(in srgb, ${INK} 30%, transparent)`, background: `color-mix(in srgb, ${INK} 7%, transparent)` }}>
+                    <span style={{ color: INK }}>◆</span>{g}
                   </li>
                 ))}
               </ul>
@@ -259,12 +259,12 @@ function CaseStudy({ p }: { p: Project }) {
 
           {p.shots.length > 1 && (
             <section className="mt-16">
-              <H color={p.accent}>Screens · click to enlarge</H>
+              <H color={INK}>Screens · click to enlarge</H>
               <div className="grid gap-4 sm:grid-cols-2">
                 {p.shots.map((s, i) => (
-                  <button key={s.src} onClick={() => setShot(i)} className="card card-hover tint group overflow-hidden text-left" style={tone(p.accent)}>
+                  <button key={s.src} onClick={() => setShot(i)} className="card card-hover tint group overflow-hidden text-left" style={tone(INK)}>
                     <div className="aspect-[16/10] overflow-hidden border-b border-line">
-                      <img src={asset(s.src)} alt={s.caption} loading="lazy" className="h-full w-full object-cover object-left-top transition duration-500 group-hover:scale-[1.03]" />
+                      <img src={asset(s.src)} alt={s.caption} loading="lazy" className="h-full w-full object-cover object-left-top transition duration-500" />
                     </div>
                     <p className="p-4 text-sm leading-relaxed text-fg-2">{s.caption}</p>
                   </button>
@@ -274,13 +274,13 @@ function CaseStudy({ p }: { p: Project }) {
           )}
 
           <section className="mt-16">
-            <H color={p.accent}>Stack</H>
-            <div className="flex flex-wrap gap-2">{p.stack.map((s) => <ToneTag key={s} color={p.accent}>{s}</ToneTag>)}</div>
+            <H color={INK}>Stack</H>
+            <div className="flex flex-wrap gap-2">{p.stack.map((s) => <ToneTag key={s} color={INK}>{s}</ToneTag>)}</div>
           </section>
 
           <div className="mt-16 grid gap-4 md:grid-cols-2">
             <section className="card edge tint p-6" style={tone('var(--amber)')}><H color="var(--amber)">Where it stands</H><p className="text-sm leading-relaxed text-fg-2">{p.verified}</p></section>
-            <section className="card edge tint p-6" style={tone(p.accent)}><H color={p.accent}>Why it matters</H><p className="text-sm leading-relaxed text-fg-2">{p.why}</p></section>
+            <section className="card edge tint p-6" style={tone(INK)}><H color={INK}>Why it matters</H><p className="text-sm leading-relaxed text-fg-2">{p.why}</p></section>
           </div>
 
           <button onClick={() => open(next.slug)} className="card card-hover edge tint mt-16 flex w-full items-center justify-between p-6 text-left" style={tone(next.accent)}>
@@ -301,11 +301,11 @@ function MiniCover({ p }: { p: Project }) {
   if (p.cover || p.terminal) return <Cover p={p} />
   return (
     <div className="relative aspect-[16/9] overflow-hidden border-b border-line bg-card-2">
-      <p className="absolute left-4 top-3 font-mono text-[10px] uppercase tracking-wider text-muted">architecture</p>
+      <p className="absolute left-4 top-3 font-mono text-[10px] text-muted">architecture</p>
       <ol className="absolute inset-x-4 bottom-4 top-9 flex flex-col justify-center gap-2.5">
         {p.flow.slice(0, 3).map((lane, i) => (
           <li key={lane.name} className="min-w-0">
-            <p className="font-mono text-[10.5px] text-muted"><span style={{ color: p.accent }}>{String(i + 1).padStart(2, '0')}</span> {lane.name}</p>
+            <p className="font-mono text-[10.5px] text-muted"><span className="tabular">{i + 1}</span> {lane.name}</p>
             <p className="truncate text-xs text-fg-2">{lane.nodes.join('  →  ')}</p>
           </li>
         ))}
@@ -320,19 +320,19 @@ function MiniCard({ p }: { p: Project }) {
       onClick={() => open(p.slug)}
       onKeyDown={(e) => { if (e.key === 'Enter') open(p.slug) }}
       tabIndex={0} role="link" aria-label={`Open the ${p.title} case study`}
-      style={tone(p.accent)}
+      style={tone(INK)}
       className="card card-hover edge tint group flex cursor-pointer flex-col overflow-hidden outline-none focus-visible:border-accent"
     >
       <MiniCover p={p} />
       <div className="flex flex-1 flex-col p-5">
-        <p className="font-mono text-[10.5px] uppercase tracking-wider" style={{ color: p.accent }}>{p.kind}</p>
-        <h4 className="mt-1.5 text-xl font-semibold tracking-tight text-fg">{p.title}<span style={{ color: p.accent }}>.</span></h4>
-        {p.tagline && <p className="mt-0.5 text-[13px] font-medium italic" style={{ color: p.accent }}>{p.tagline}</p>}
+        <p className="font-mono text-[10.5px]" style={{ color: INK }}>{p.kind}</p>
+        <h4 className="mt-1.5 text-xl font-semibold tracking-tight text-fg">{p.title}</h4>
+        {p.tagline && <p className="mt-0.5 text-[13px] font-medium" style={{ color: INK }}>{p.tagline}</p>}
         <div className="mt-2"><Status p={p} /></div>
         <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-fg-2">{p.gist}</p>
-        <div className="mt-4 flex flex-wrap gap-1.5">{p.stack.slice(0, 4).map((s) => <ToneTag key={s} color={p.accent}>{s}</ToneTag>)}</div>
+        <div className="mt-4 flex flex-wrap gap-1.5">{p.stack.slice(0, 4).map((s) => <ToneTag key={s} color={INK}>{s}</ToneTag>)}</div>
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <span className="whitespace-nowrap text-sm font-semibold transition group-hover:translate-x-0.5" style={{ color: p.accent }}>Explore →</span>
+          <span className="whitespace-nowrap text-sm font-medium text-accent">Explore →</span>
           <span className="flex items-center gap-3 whitespace-nowrap text-sm" onClick={(e) => e.stopPropagation()}>
             {p.demo && <a href={p.demo} target="_blank" rel="noopener" className="text-muted hover:text-fg">Demo ↗</a>}
             <a href={p.github} target="_blank" rel="noopener" aria-label={`${p.title} on GitHub`} className="flex items-center gap-1.5 text-muted hover:text-fg"><GitHubIcon /> Code</a>
@@ -367,10 +367,7 @@ function MoreCard() {
         <span className="mt-1 block text-sm text-muted">Including {rest.map((p) => p.title).join(', ')}.</span>
       </span>
       <span className="flex items-center gap-4">
-        <span className="flex -space-x-1.5">
-          {PROJECTS.map((p) => <i key={p.slug} className="h-3.5 w-3.5 rounded-full border-2 border-bg" style={{ background: p.accent }} />)}
-        </span>
-        <span className="rounded-lg border px-4 py-2 text-sm font-semibold transition group-hover:translate-x-0.5" style={{ color: 'var(--violet)', borderColor: 'color-mix(in srgb, var(--violet) 45%, transparent)', background: 'color-mix(in srgb, var(--violet) 10%, transparent)' }}>View all →</span>
+        <span className="rounded-lg border border-line-2 bg-card px-4 py-2 text-sm font-medium text-fg transition-colors group-hover:bg-card-2">View all →</span>
       </span>
     </button>
   )

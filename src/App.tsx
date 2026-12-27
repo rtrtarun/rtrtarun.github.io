@@ -11,7 +11,6 @@ import Contact from './ui/ContactConsole'
 export default function App() {
   return (
     <>
-      <div className="backdrop" aria-hidden />
       <Nav />
       <main>
         <Hero />
