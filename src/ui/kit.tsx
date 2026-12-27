@@ -5,13 +5,16 @@ export const Tag = ({ children }: { children: React.ReactNode }) => (
   <span className="inline-flex items-center rounded-md border border-line bg-card-2 px-2 py-0.5 font-mono text-[11px] text-fg-2">{children}</span>
 )
 
-export function ButtonLink({ href, children, primary, newTab = true }: { href: string; children: React.ReactNode; primary?: boolean; newTab?: boolean }) {
+export function ButtonLink({ href, children, primary, newTab = true, label }: { href: string; children: React.ReactNode; primary?: boolean; newTab?: boolean; label?: string }) {
   return (
     <a
       href={href}
+      aria-label={label}
       {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}
-      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
-        primary ? 'bg-accent text-accent-ink hover:brightness-110' : 'border border-line-2 text-fg hover:border-fg/40 hover:bg-card-2'
+      className={`inline-flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-medium transition ${
+        primary
+          ? 'bg-accent text-accent-ink shadow-[0_10px_30px_-12px_var(--accent)] hover:-translate-y-px hover:brightness-110'
+          : 'border border-line-2 bg-card/60 text-fg hover:border-fg/40 hover:bg-card-2'
       }`}
     >
       {children}
@@ -78,7 +81,7 @@ export const SubHead = ({ children, color = 'var(--accent)', small }: { children
 )
 
 /** Colour the given key terms wherever they appear in a sentence. */
-export function Emph({ text, terms, color = 'var(--accent)' }: { text: string; terms: string[]; color?: string }) {
+export function Emph({ text, terms, color = 'var(--fg)' }: { text: string; terms: string[]; color?: string }) {
   if (!terms.length) return <>{text}</>
   const re = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'g')
   return <>{text.split(re).map((part, i) => (terms.includes(part) ? <strong key={i} className="font-semibold" style={{ color }}>{part}</strong> : part))}</>

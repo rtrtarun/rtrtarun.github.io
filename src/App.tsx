@@ -7,6 +7,7 @@ import Skills from './ui/Skills'
 import Services from './ui/Services'
 import Contact from './ui/ContactConsole'
 
+// Order is client-first: what he builds, how to work with him, then the background behind it.
 export default function App() {
   return (
     <>
@@ -14,12 +15,12 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
-        <Experience />
         <Projects />
+        <div className="band"><Services /></div>
+        <Experience />
+        <div className="band"><Skills /></div>
         <Education />
-        <Skills />
-        <Services />
-        <Contact />
+        <div className="band"><Contact /></div>
       </main>
     </>
   )

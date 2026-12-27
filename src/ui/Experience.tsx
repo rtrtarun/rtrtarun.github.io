@@ -91,6 +91,7 @@ function Focus({ title, intro, points, color, label }: { title: string; intro: s
 export default function Experience() {
   const [open, setOpen] = useState<{ item: Item; role: Role; color: string } | null>(null)
   const [tag, setTag] = useState<string | null>(null)
+  const [more, setMore] = useState(false)
   const topTags = useMemo(() => {
     const counts: Record<string, number> = {}
     P.experience.forEach((r) => r.items.forEach((i) => i.tags.forEach((t) => { counts[t] = (counts[t] || 0) + 1 })))
@@ -99,8 +100,15 @@ export default function Experience() {
 
   return (
     <section id="experience" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
-      <SectionHead index="01" title="Experience" hue="accent" intro={<>Building <Hl>production AI agents</Hl> today: platforms, evals, MCP and RAG.</>} />
-      <div className="max-w-4xl space-y-4 text-[16px] leading-relaxed text-fg-2">{P.about.map((a) => <p key={a}><Emph text={a} terms={KEY} /></p>)}</div>
+      <SectionHead index="03" title="Experience" hue="accent" intro={<>Building <Hl>production AI agents</Hl> today: platforms, evals, MCP and RAG.</>} />
+      <div className="max-w-3xl space-y-4 text-[17px] leading-relaxed text-fg-2">
+        {P.about.slice(0, more ? undefined : 1).map((a) => <p key={a}><Emph text={a} terms={KEY} /></p>)}
+        {P.about.length > 1 && (
+          <button onClick={() => setMore((m) => !m)} aria-expanded={more} className="text-sm font-medium text-accent hover:underline">
+            {more ? 'Show less' : 'Read more about me'}
+          </button>
+        )}
+      </div>
       <div className="mt-10 grid gap-5 lg:grid-cols-2">
         <Focus {...P.aiHighlight} color="var(--accent)" label="Now" />
         <Focus {...P.devHighlight} color="var(--sky)" label="Foundation" />
