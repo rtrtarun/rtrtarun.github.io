@@ -100,7 +100,7 @@ export default function Experience() {
 
   return (
     <section id="experience" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
-      <SectionHead index="03" title="Experience" hue="accent" intro={<>Building <Hl>production AI agents</Hl> today: platforms, evals, MCP and RAG.</>} />
+      <SectionHead index="01" title="Experience" hue="accent" intro={<>Building <Hl>production AI agents</Hl> today: platforms, evals, MCP and RAG.</>} />
       <div className="max-w-3xl space-y-4 text-[17px] leading-relaxed text-fg-2">
         {P.about.slice(0, more ? undefined : 1).map((a) => <p key={a}><Emph text={a} terms={KEY} /></p>)}
         {P.about.length > 1 && (

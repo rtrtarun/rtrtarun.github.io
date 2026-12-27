@@ -33,7 +33,7 @@ const WHY = [
 export default function Services() {
   return (
     <section id="services" className="mx-auto max-w-6xl px-5 py-24 md:px-8">
-      <SectionHead index="02" title="Services" hue="amber" intro={<>AI assistants for small businesses, <Hl>built to be trusted</Hl>.</>} />
+      <SectionHead index="05" title="Services" hue="amber" intro={<>AI assistants for small businesses, <Hl>built to be trusted</Hl>.</>} />
       <p className="max-w-3xl text-lg leading-relaxed text-fg-2">
         I build AI assistants that answer your customers' and team's questions from your own documents, or take a repetitive task off your plate,
         like sorting support tickets or drafting replies. Then I run them for you every month, so they stay accurate.

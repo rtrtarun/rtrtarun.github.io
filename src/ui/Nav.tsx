@@ -4,11 +4,11 @@ import { asset } from '../lib/asset'
 import { useActiveSection, useTheme } from '../lib/theme'
 
 export const NAV = [
-  { id: 'projects', label: 'Projects' },
-  { id: 'services', label: 'Services' },
   { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
   { id: 'education', label: 'Education' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'services', label: 'Services' },
   { id: 'contact', label: 'Contact' },
 ]
 

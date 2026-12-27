@@ -7,7 +7,7 @@ import Skills from './ui/Skills'
 import Services from './ui/Services'
 import Contact from './ui/ContactConsole'
 
-// Order is client-first: what he builds, how to work with him, then the background behind it.
+// Order reads like a resume (experience, projects, education, skills); services come last, linked from the header.
 export default function App() {
   return (
     <>
@@ -15,11 +15,11 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
-        <Projects />
-        <div className="band"><Services /></div>
         <Experience />
-        <div className="band"><Skills /></div>
+        <div className="band"><Projects /></div>
         <Education />
+        <div className="band"><Skills /></div>
+        <Services />
         <div className="band"><Contact /></div>
       </main>
     </>
