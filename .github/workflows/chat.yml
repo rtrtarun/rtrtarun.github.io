@@ -1,0 +1,54 @@
+name: Chat assistant checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Also run the live evals (sends about 52 questions to the model, costs a few cents)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Knowledge base matches the site content
+        run: npm run chat:knowledge -- --check
+      - name: Unit tests
+        run: npm run chat:test
+      - name: Offline evals (retrieval and prompt-injection filter)
+        run: npm run chat:evals
+      - name: Type-check the worker
+        run: npm run chat:typecheck
+      - name: Build the site
+        run: npm run build
+
+  live-evals:
+    # Runs only when started by hand with "live" ticked. Set the repository secret LLM_API_KEY and the
+    # variables CHAT_PROVIDER, CHAT_MODEL (and CHAT_BASE_URL for OpenAI-compatible APIs) first.
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Live evals
+        env:
+          PROVIDER: ${{ vars.CHAT_PROVIDER || 'anthropic' }}
+          MODEL: ${{ vars.CHAT_MODEL || 'claude-haiku-5-5' }}
+          LLM_BASE_URL: ${{ vars.CHAT_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          if [ -z "$LLM_API_KEY" ]; then echo "Set the LLM_API_KEY repository secret first."; exit 1; fi
+          npm run chat:evals:live

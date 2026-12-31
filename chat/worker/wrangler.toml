@@ -1,0 +1,32 @@
+# Cloudflare Worker for the portfolio chat assistant. Setup steps: chat/README.md
+name = "tarun-portfolio-chat"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Message counters, one Durable Object per visitor. SQLite-backed objects are on the Workers Free plan.
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]
+
+# Only needed when PROVIDER = "workers-ai".
+[ai]
+binding = "AI"
+
+[vars]
+ALLOWED_ORIGINS = "https://rtrtarun.github.io,http://localhost:5173"
+# Recommended: Claude Haiku 5.5. Other choices are in chat/README.md.
+PROVIDER = "anthropic"
+MODEL = "claude-haiku-5-5"
+MAX_MESSAGES = "10"
+WINDOW_MINUTES = "60"
+DAILY_BUDGET = "300"
+# Secrets (set with `npx wrangler secret put NAME`, never in this file):
+#   LLM_API_KEY   the model provider's API key (not needed for workers-ai)
+#   LIMIT_SALT    any long random string
+
+[observability]
+enabled = true
