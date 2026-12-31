@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { makeModel, ProviderError } from '../worker/src/providers.ts'
+import { makeModel, ProviderError, workersAiText } from '../worker/src/providers.ts'
 
 function fakeFetch(response: unknown, status = 200) {
   const calls: { url: string; init: RequestInit }[] = []
@@ -60,4 +60,17 @@ test('missing settings fail early with a clear error', () => {
   assert.throws(() => makeModel({ PROVIDER: 'anthropic', MODEL: 'm' }), /LLM_API_KEY/)
   assert.throws(() => makeModel({ PROVIDER: 'workers-ai', MODEL: 'm' }), /AI binding/)
   assert.throws(() => makeModel({ PROVIDER: 'other', MODEL: 'm' }), /Unknown PROVIDER/)
+})
+
+test('workers-ai: Responses API shape, quota errors and temperature', async () => {
+  assert.equal(workersAiText({ output: [{ type: 'reasoning', content: [] }, { type: 'message', content: [{ type: 'output_text', text: 'C' }] }] }), 'C')
+  assert.equal(workersAiText({ output_text: 'D' }), 'D')
+  assert.equal(workersAiText(null), '')
+  let seen: { temperature?: number; max_tokens?: number } = {}
+  await makeModel({ PROVIDER: 'workers-ai', MODEL: '@cf/x', MAX_OUTPUT_TOKENS: '400', AI: { run: async (_m, input) => { seen = input as typeof seen; return { response: 'ok' } } } })('s', [])
+  assert.deepEqual([seen.temperature, seen.max_tokens], [0.2, 400])
+  const quota = makeModel({ PROVIDER: 'workers-ai', MODEL: '@cf/x', AI: { run: async () => { throw new Error('AiError: 3036: Account limited') } } })('s', [])
+  await assert.rejects(quota, (e: unknown) => e instanceof ProviderError && e.code === 'quota')
+  const http = makeModel({ PROVIDER: 'openai-compatible', MODEL: 'm', LLM_API_KEY: 'k' }, fakeFetch({ errors: [{ code: 3036 }] }, 429).fn)('s', [])
+  await assert.rejects(http, (e: unknown) => e instanceof ProviderError && e.code === 'quota')
 })

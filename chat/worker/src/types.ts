@@ -29,7 +29,7 @@ export interface ChatConfig {
 export const DEFAULT_CONFIG: ChatConfig = {
   maxMessages: 10,
   windowMinutes: 60,
-  dailyBudget: 300,
+  dailyBudget: 90,
   maxInputChars: 500,
   maxHistory: 6,
   maxOutputChars: 1200,

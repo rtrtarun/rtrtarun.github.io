@@ -1,7 +1,7 @@
 // The chat request flow, with no host-specific code. index.ts wires it to Cloudflare; tests and evals call it directly.
-import { checkInput, checkOutput, REFUSAL, sanitizeHistory } from './guardrails.ts'
+import { checkInput, checkOutput, looksLikeGeneralTask, REFERS_TO_SCOPE, REFUSAL, sanitizeHistory } from './guardrails.ts'
 import { promptParts } from './prompt.ts'
-import { buildIndex, contextFor, type Index } from './retrieve.ts'
+import { buildIndex, contextFor, search, type Index } from './retrieve.ts'
 import type { ChatBody, ChatConfig, ChatResult, Knowledge, Limiter, ModelFn, Source } from './types.ts'
 
 export interface Deps {
@@ -72,6 +72,11 @@ export async function handleChat(input: unknown, visitorKey: string, deps: Deps)
   if (pre.reason === 'injection') return done(200, { kind: 'refusal', reason: 'injection', reply: REFUSAL, remaining })
 
   const history = sanitizeHistory(req.history, config.maxHistory, config.maxInputChars, config.maxOutputChars)
+  // Clear off-topic messages never reach the model: general tasks, and first messages that match nothing in the
+  // portfolio and do not mention Tarun or the chat. Follow-ups skip the second check ("and the second one?").
+  if (looksLikeGeneralTask(message)) return done(200, { kind: 'refusal', reason: 'off_topic_filter', reply: REFUSAL, remaining })
+  if (!history.length && !REFERS_TO_SCOPE.test(message) && !search(indexFor(knowledge), message, 1).length)
+    return done(200, { kind: 'refusal', reason: 'off_topic_filter', reply: REFUSAL, remaining })
   const lastUser = [...history].reverse().find((m) => m.role === 'user')?.content ?? ''
   // Follow-ups ("and what about his Go work?") search with the previous question too.
   const hits = contextFor(indexFor(knowledge), lastUser ? `${message} ${lastUser}` : message)
@@ -83,6 +88,7 @@ export async function handleChat(input: unknown, visitorKey: string, deps: Deps)
     raw = await deps.model(system, [...history, { role: 'user', content: message }])
   } catch (err) {
     deps.log?.({ error: String(err).slice(0, 300) })
+    if ((err as { code?: string }).code === 'quota') return done(503, { kind: 'limit', reason: 'provider_quota', reply: MESSAGES.dailyLimit, remaining })
     return done(502, { kind: 'error', reason: 'model_error', reply: MESSAGES.modelError, remaining })
   }
   if (raw.refused) return done(200, { kind: 'refusal', reason: 'provider_refusal', reply: REFUSAL, remaining })

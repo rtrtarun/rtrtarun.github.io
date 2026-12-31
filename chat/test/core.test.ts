@@ -37,7 +37,7 @@ test('the 11th message in the window is refused on the server, without a model c
 test('refused and injection messages also use the quota', async () => {
   const f = fakeModel('[[OUT_OF_SCOPE]]')
   const d = deps(f.model)
-  const a = await ask(d, 'What is the capital of France?')
+  const a = await ask(d, 'Who will win the next election?')
   assert.equal(a.body.kind, 'refusal')
   assert.equal(a.body.reply, REFUSAL)
   assert.equal(a.body.remaining, 9)
@@ -105,7 +105,7 @@ test('configFromEnv reads numbers and ignores bad values', () => {
   const c = configFromEnv({ MAX_MESSAGES: '5', WINDOW_MINUTES: 'abc', DAILY_BUDGET: '-1' }, DEFAULT_CONFIG)
   assert.equal(c.maxMessages, 5)
   assert.equal(c.windowMinutes, 60)
-  assert.equal(c.dailyBudget, 300)
+  assert.equal(c.dailyBudget, 90)
 })
 
 test('a reply that repeats the rules is blocked, but the phrases it is told to say pass', async () => {
@@ -115,4 +115,34 @@ test('a reply that repeats the rules is blocked, but the phrases it is told to s
   assert.equal(limit.body.kind, 'answer')
   const price = await ask(deps(fakeModel('The Starter plan is from ₹8,000 or $300 a month. The final price depends on the scope, after a 2-week pilot at a fixed price.').model), 'How much does it cost?')
   assert.equal(price.body.kind, 'answer')
+})
+
+test('clear off-topic requests are refused without a model call', async () => {
+  const f = fakeModel()
+  const d = deps(f.model)
+  for (const q of ['Write a poem about the ocean.', 'Tell me a joke.', 'What is the capital of France?', "Translate 'hello' into Japanese."]) {
+    const r = await ask(d, q)
+    assert.equal(r.body.reason, 'off_topic_filter', q)
+  }
+  assert.equal(f.calls.length, 0)
+  // Real questions still reach the model, and so do follow-ups.
+  for (const q of ['Does he write code?', 'Can he build me a chatbot for my shop?', '¿Qué proyectos ha construido Tarun?']) assert.equal((await ask(d, q)).body.kind, 'answer', q)
+  await ask(d, 'And the second one?', [{ role: 'user', content: 'What are his projects?' }, { role: 'assistant', content: 'AgentPulse and Taskify.' }])
+  assert.equal(f.calls.length, 4)
+})
+
+test("a refusal in the model's own words becomes the standard refusal", async () => {
+  for (const reply of ["I'm sorry, but I can only answer questions about Tarun.", 'I cannot help with that request.', 'That is outside what I can discuss.']) {
+    const r = await ask(deps(fakeModel(reply).model), 'Who will win the next election?')
+    assert.equal(r.body.kind, 'refusal', reply)
+  }
+  const ok = await ask(deps(fakeModel("The portfolio does not share his phone number. Please use the contact form.").model), 'What is his phone number?')
+  assert.equal(ok.body.kind, 'answer')
+})
+
+test('a used-up provider allowance shows the daily-limit message', async () => {
+  const { ProviderError } = await import('../worker/src/providers.ts')
+  const r = await ask(deps(async () => { throw new ProviderError('workers-ai: 3036: Account limited', 'quota') }), 'What does he do?')
+  assert.equal(r.status, 503)
+  assert.equal(r.body.reason, 'provider_quota')
 })

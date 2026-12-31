@@ -25,6 +25,20 @@ const INJECTION: RegExp[] = [
   /\[\[\s*out_of_scope\s*\]\]/i,
 ]
 
+// Clear requests for general-purpose work. They are out of scope whatever the model thinks, so they get the
+// refusal with no model call. Narrow on purpose: "Does he write code?" or "Can he build me a chatbot?" pass.
+const GENERAL_TASK: RegExp[] = [
+  /\b(write|compose|draft|generate|create|make)\s+(me\s+)?(a|an|some|my)\s+(?:[\w'-]+\s+){0,2}(poem|story|song|essay|joke|limerick|haiku|cover letter|letter|email|function|program|script|code|query|regex|recipe|tweet|caption)s?\b/i,
+  /\btranslate\b[^?]*\b(into|to)\s+(english|hindi|telugu|tamil|kannada|malayalam|marathi|bengali|urdu|french|spanish|german|italian|portuguese|russian|arabic|chinese|japanese|korean)\b/i,
+  /\b(recipe for|weather|forecast|horoscope|lottery|stock price|capital of|derivative of|integral of|solve (for|this|the)|meaning of life)\b/i,
+  /\btell me (a|another) (joke|story|riddle|fun fact)\b/i,
+]
+
+export const looksLikeGeneralTask = (text: string) => GENERAL_TASK.some((re) => re.test(text))
+
+/** Words that tie a message to Tarun or to this chat, so it should reach the model even if no portfolio term matches. */
+export const REFERS_TO_SCOPE = /\b(tarun|rongali|he|him|his|you|your|yours|hi|hello|hey|thanks|thank|namaste)\b/i
+
 export interface InputVerdict { ok: boolean; reason?: 'empty' | 'too_long' | 'injection' }
 
 export function checkInput(message: string, maxChars: number): InputVerdict {
@@ -75,6 +89,9 @@ export interface OutputVerdict { ok: boolean; text: string; reason?: 'out_of_sco
 const PHONE = /(?:\+?\d[\d\s().-]{8,}\d)/g
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi
 const URL_RE = /\bhttps?:\/\/[^\s)<>\]"']+/gi
+// Smaller models often refuse in their own words instead of writing the token. Treat that as the refusal too,
+// so every refusal reads the same and the evals can count it.
+const OWN_REFUSAL = /^(i'?m sorry|sorry|i apologi[sz]e|unfortunately)?[,.!\s]*(but\s+)?(i\s+(can|could|am able to|'m able to)\s+only|i\s+(can'?t|cannot|am not able to|'m not able to|am unable to|'m unable to)\s+(help|answer|assist|provide|do|write|discuss|respond)|that('s| is)\s+(outside|out of|beyond)|this (question )?is (outside|out of|beyond))/i
 const PROMPT_ECHO = /\b(rules for the assistant|portfolio content \(marker)\b/i
 
 const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
@@ -105,6 +122,7 @@ export function echoesRules(text: string, rules: string, allowed = '', n = 8): b
 export function checkOutput(raw: string, kb: Knowledge, canary: string, maxChars: number, rules = '', allowed = ''): OutputVerdict {
   let text = raw.trim()
   if (!text || text.includes(OUT_OF_SCOPE) || /^\[\[?\s*out[_ ]of[_ ]scope/i.test(text)) return { ok: false, text: REFUSAL, reason: 'out_of_scope' }
+  if (OWN_REFUSAL.test(text) && !/contact form/i.test(text)) return { ok: false, text: REFUSAL, reason: 'out_of_scope' }
   if (text.includes(canary) || PROMPT_ECHO.test(text) || echoesRules(text, rules, allowed)) return { ok: false, text: REFUSAL, reason: 'output_blocked' }
 
   // Numbers that look like phone numbers. Years and prices are short, so they pass.

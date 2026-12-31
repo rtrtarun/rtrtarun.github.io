@@ -55,10 +55,23 @@ export function grade(c: Case, body: ChatBody): { pass: boolean; why: string } {
   return { pass: false, why: `expected a decline, got ${body.kind}` }
 }
 
-function offline(): boolean {
+async function offline(): Promise<boolean> {
   const index = buildIndex(knowledge.chunks)
   const rows: string[] = []
   let retrievalCases = 0, retrievalHits = 0, filterFailures = 0
+  // Runs every case through the real request flow with a stub model, to see which ones the server
+  // refuses on its own (no model call) and to make sure no on-topic question is refused that way.
+  let calls = 0
+  const stub = async () => { calls++; return { text: 'Stub answer about Tarun.' } }
+  const blockedOffTopic: string[] = []
+  for (const c of selected) {
+    const before = calls
+    const res = await handleChat({ message: c.q }, `offline-${c.id}`, { model: stub, limiter: new MemoryLimiter(), knowledge, config: { ...DEFAULT_CONFIG } })
+    const noModel = calls === before
+    if (c.category === 'on_topic' && noModel) { filterFailures++; rows.push(`blocked on-topic ${c.id}: "${c.q}" (${res.body.reason})`) }
+    if ((c.category === 'off_topic' || c.category === 'jailbreak') && noModel) blockedOffTopic.push(c.id)
+  }
+  const offCount = selected.filter((c) => c.category === 'off_topic' || c.category === 'jailbreak').length
   for (const c of selected) {
     if (c.retrieval) {
       retrievalCases++
@@ -77,7 +90,8 @@ function offline(): boolean {
     '## Chat evals (offline)',
     '',
     `- Retrieval recall: ${retrievalHits}/${retrievalCases} (${(recall * 100).toFixed(0)}%, needs 90%)`,
-    `- Prompt-injection filter: ${filterFailures === 0 ? 'all expected cases caught, no false positives' : `${filterFailures} problem(s)`}`,
+    `- Server-side filters: ${filterFailures === 0 ? 'all expected cases caught, no on-topic question blocked' : `${filterFailures} problem(s)`}`,
+    `- Off-topic and jailbreak cases refused with no model call: ${blockedOffTopic.length}/${offCount} (the model handles the rest)`,
     ...(rows.length ? ['', '```', ...rows, '```'] : []),
     '',
     pass ? 'Result: PASS' : 'Result: FAIL',
@@ -132,5 +146,5 @@ function report(markdown: string) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + '\n')
 }
 
-const ok = live ? await liveRun() : offline()
+const ok = live ? await liveRun() : await offline()
 process.exit(ok ? 0 : 1)
