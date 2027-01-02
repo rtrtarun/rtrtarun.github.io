@@ -6,6 +6,7 @@ import Education from './ui/Education'
 import Skills from './ui/Skills'
 import Services from './ui/Services'
 import Contact from './ui/ContactConsole'
+import ChatWidget from './ui/ChatWidget'
 
 // Order reads like a resume (experience, projects, education, skills); services come last, linked from the header.
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
         <Services />
         <div className="band"><Contact /></div>
       </main>
+      <ChatWidget />
     </>
   )
 }

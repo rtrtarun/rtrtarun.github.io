@@ -21,3 +21,8 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# chat assistant
+chat/worker/.wrangler/
+chat/worker/.dev.vars
+chat/evals/last-live-results.json

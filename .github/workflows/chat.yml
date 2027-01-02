@@ -1,0 +1,58 @@
+name: Chat assistant checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Also run the live evals (sends 55 questions to the model; on Workers AI this uses about half of a day's free allowance)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Knowledge base matches the site content
+        run: npm run chat:knowledge -- --check
+      - name: Unit tests
+        run: npm run chat:test
+      - name: Offline evals (retrieval and prompt-injection filter)
+        run: npm run chat:evals
+      - name: Type-check the worker
+        run: npm run chat:typecheck
+      - name: Build the site
+        run: npm run build
+
+  live-evals:
+    # Runs only when started by hand with "live" ticked. For Workers AI, set the repository variable
+    # CLOUDFLARE_ACCOUNT_ID and the secret LLM_API_KEY (a Cloudflare API token with Workers AI access).
+    # For another model, also set the variables CHAT_PROVIDER, CHAT_MODEL and CHAT_BASE_URL.
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Live evals
+        env:
+          # Workers AI through its OpenAI-compatible API, with the same model as the worker.
+          PROVIDER: ${{ vars.CHAT_PROVIDER || 'openai-compatible' }}
+          MODEL: ${{ vars.CHAT_MODEL || '@cf/meta/llama-4-scout-17b-16e-instruct' }}
+          LLM_BASE_URL: ${{ vars.CHAT_BASE_URL || format('https://api.cloudflare.com/client/v4/accounts/{0}/ai/v1', vars.CLOUDFLARE_ACCOUNT_ID) }}
+          MAX_OUTPUT_TOKENS: '400'
+          TEMPERATURE: ${{ vars.CHAT_TEMPERATURE || '0.2' }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: |
+          if [ -z "$LLM_API_KEY" ]; then echo "Set the LLM_API_KEY repository secret first."; exit 1; fi
+          npm run chat:evals:live
